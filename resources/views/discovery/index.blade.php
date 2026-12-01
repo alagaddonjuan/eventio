@@ -9,12 +9,15 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
             <!-- Search Bar -->
-            <div class="mb-8">
+            <div class="mb-6">
                 <form action="{{ route('discovery.index') }}" method="GET" class="relative max-w-2xl mx-auto">
+                    @if(request('category'))
+                        <input type="hidden" name="category" value="{{ request('category') }}">
+                    @endif
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
-                    <input type="text" name="search" value="{{ request('search') }}" class="block w-full pl-10 pr-3 py-4 border border-gray-300 rounded-full leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg shadow-sm transition-shadow hover:shadow-md" placeholder="Search for events by title or location...">
+                    <input type="text" name="search" value="{{ request('search') }}" class="block w-full pl-10 pr-3 py-4 border border-gray-300 rounded-full leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg shadow-sm transition-shadow hover:shadow-md" placeholder="Search for events by title, category, or location...">
                     <div class="absolute inset-y-0 right-0 pr-2 flex items-center">
                         <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                             Search
@@ -22,6 +25,20 @@
                     </div>
                 </form>
             </div>
+
+            <!-- Category Filter Pills -->
+            @if(isset($categories) && count($categories) > 0)
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <a href="{{ route('discovery.index', array_filter(['search' => request('search')])) }}" class="px-4 py-1.5 rounded-full text-sm font-medium transition {{ !request('category') ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
+                    All
+                </a>
+                @foreach($categories as $category)
+                    <a href="{{ route('discovery.index', array_filter(['category' => $category, 'search' => request('search')])) }}" class="px-4 py-1.5 rounded-full text-sm font-medium transition {{ request('category') === $category ? 'bg-indigo-600 text-white shadow-sm' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50' }}">
+                        {{ $category }}
+                    </a>
+                @endforeach
+            </div>
+            @endif
 
             <!-- Event Grid -->
             @if($events->count() > 0)
@@ -40,9 +57,17 @@
                                 <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-gray-800 shadow-sm">
                                     {{ \Carbon\Carbon::parse($event->event_date)->format('M d, Y') }}
                                 </div>
+                                @if($event->is_featured)
+                                    <div class="absolute top-4 left-4 bg-amber-400/95 text-slate-900 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm">
+                                        Featured
+                                    </div>
+                                @endif
                             </div>
                             
                             <div class="p-6 flex flex-col flex-grow">
+                                @if($event->category)
+                                    <span class="inline-block self-start text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full mb-2">{{ $event->category }}</span>
+                                @endif
                                 <h3 class="text-xl font-bold text-gray-900 mb-2 line-clamp-1">{{ $event->title }}</h3>
                                 <p class="text-gray-500 text-sm mb-4 line-clamp-2 flex-grow">{{ strip_tags($event->description ?? 'Join us for this amazing event!') }}</p>
                                 

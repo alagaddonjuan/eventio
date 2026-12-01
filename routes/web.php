@@ -114,6 +114,7 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
     Route::get('/events', [\App\Http\Controllers\AdminController::class, 'events'])->name('events');
     Route::delete('/events/{event}', [\App\Http\Controllers\AdminController::class, 'destroyEvent'])->name('events.destroy');
     Route::post('/events/{event}/suspend', [\App\Http\Controllers\AdminController::class, 'suspendEvent'])->name('events.suspend');
+    Route::post('/events/{event}/feature', [\App\Http\Controllers\AdminController::class, 'toggleFeatured'])->name('events.feature');
 
     // Withdrawals
     Route::get('/withdrawals', [\App\Http\Controllers\WithdrawalController::class, 'adminIndex'])->name('withdrawals.index');

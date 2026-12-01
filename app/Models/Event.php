@@ -2,22 +2,50 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Event extends Model
 {
     use HasFactory;
 
+    public const TRENDING_VIEW_THRESHOLD = 50;
+
+    public const CATEGORIES = [
+        'Conference',
+        'Music & Concerts',
+        'Wedding',
+        'Tech & Startups',
+        'Networking',
+        'Party & Nightlife',
+        'Workshop & Training',
+        'Arts & Culture',
+        'Sports & Fitness',
+        'Other',
+    ];
+
+    public const CURRENCIES = [
+        'NGN' => '₦',
+        'USD' => '$',
+        'GBP' => '£',
+        'EUR' => '€',
+    ];
+
     protected $fillable = [
         'user_id',
         'title',
+        'category',
+        'description',
         'venue_name',
         'latitude',
         'longitude',
         'event_date',
+        'timezone',
         'theme_color',
         'payment_status',
+        'currency',
         'tracking_access_token',
         'manual_directions',
         'stream_status',
@@ -26,6 +54,8 @@ class Event extends Model
         'simulcast_targets',
         'banner_image',
         'is_suspended',
+        'is_featured',
+        'page_views',
         'allow_waitlist',
         'auto_approve_waitlist',
     ];
@@ -35,8 +65,11 @@ class Event extends Model
         'latitude' => 'decimal:8',
         'longitude' => 'decimal:8',
         'simulcast_targets' => 'array',
+        'is_suspended' => 'boolean',
+        'is_featured' => 'boolean',
         'allow_waitlist' => 'boolean',
         'auto_approve_waitlist' => 'boolean',
+        'page_views' => 'integer',
     ];
 
     /**
@@ -117,5 +150,49 @@ class Event extends Model
         }
 
         return $this->cohosts()->where('user_id', $user_id)->exists();
+    }
+
+    /**
+     * Resolve the currency symbol for this event.
+     */
+    public function currencySymbol(): string
+    {
+        $code = strtoupper((string) ($this->currency ?: 'NGN'));
+
+        return self::CURRENCIES[$code] ?? $code . ' ';
+    }
+
+    /**
+     * Resolve the public absolute URL for the event banner image.
+     */
+    public function bannerUrl(): ?string
+    {
+        if (!$this->banner_image) {
+            return null;
+        }
+
+        if (str_starts_with($this->banner_image, 'http://') || str_starts_with($this->banner_image, 'https://')) {
+            return $this->banner_image;
+        }
+
+        return url(Storage::url($this->banner_image));
+    }
+
+    /**
+     * Return event_date interpreted in the event's configured timezone.
+     */
+    public function zonedEventDate(): ?Carbon
+    {
+        if (!$this->event_date) {
+            return null;
+        }
+
+        $timezone = $this->timezone ?: config('app.timezone', 'UTC');
+
+        try {
+            return Carbon::createFromFormat('Y-m-d H:i:s', $this->event_date->format('Y-m-d H:i:s'), $timezone);
+        } catch (\Throwable) {
+            return $this->event_date->copy();
+        }
     }
 }

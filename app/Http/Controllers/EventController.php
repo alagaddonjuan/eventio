@@ -11,17 +11,21 @@ use App\Services\MuxService;
 class EventController extends Controller
 {
     /**
-     * Store a newly created event in storage.
+     * Validate and normalize shared event creation/update fields.
      */
-    public function store(Request $request)
+    protected function validateEventPayload(Request $request, ?Event $event = null): array
     {
         $validated = $request->validate([
             'title' => 'required|string|max:255',
+            'category' => 'nullable|string|max:100',
+            'description' => 'nullable|string|max:5000',
             'venue_name' => 'required|string|max:255',
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'event_date' => 'required|date',
+            'timezone' => 'nullable|timezone|max:64',
             'theme_color' => 'nullable|string|max:7',
+            'currency' => 'nullable|string|max:10',
             'manual_directions' => 'nullable|string',
             'banner_image' => 'nullable|image|max:5120',
         ]);
@@ -29,6 +33,19 @@ class EventController extends Controller
         if ($request->hasFile('banner_image')) {
             $validated['banner_image'] = $request->file('banner_image')->store('banners', 'public');
         }
+
+        $validated['timezone'] = $validated['timezone'] ?? ($event?->timezone ?: 'UTC');
+        $validated['currency'] = strtoupper($validated['currency'] ?? ($event?->currency ?: 'NGN'));
+
+        return $validated;
+    }
+
+    /**
+     * Store a newly created event in storage.
+     */
+    public function store(Request $request)
+    {
+        $validated = $this->validateEventPayload($request);
 
         $event = Auth::user()->events()->create(array_merge($validated, [
             'tracking_access_token' => Str::random(60),
@@ -61,20 +78,7 @@ class EventController extends Controller
             abort(403, 'Unauthorized action.');
         }
 
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'venue_name' => 'required|string|max:255',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'event_date' => 'required|date',
-            'theme_color' => 'nullable|string|max:7',
-            'manual_directions' => 'nullable|string',
-            'banner_image' => 'nullable|image|max:5120',
-        ]);
-
-        if ($request->hasFile('banner_image')) {
-            $validated['banner_image'] = $request->file('banner_image')->store('banners', 'public');
-        }
+        $validated = $this->validateEventPayload($request, $event);
 
         $originalVenue = $event->venue_name;
         $originalDate = $event->event_date;

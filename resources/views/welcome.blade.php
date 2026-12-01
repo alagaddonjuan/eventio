@@ -79,6 +79,29 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Event Title</label>
                         <input type="text" name="title" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition" placeholder="e.g. Sarah's Wedding" required>
                     </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Category</label>
+                            <select name="category" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition bg-white">
+                                <option value="">Select Category</option>
+                                @foreach(\App\Models\Event::CATEGORIES as $cat)
+                                    <option value="{{ $cat }}">{{ $cat }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Currency</label>
+                            <select name="currency" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition bg-white">
+                                @foreach(\App\Models\Event::CURRENCIES as $code => $symbol)
+                                    <option value="{{ $code }}" {{ $code === 'NGN' ? 'selected' : '' }}>{{ $code }} ({{ $symbol }})</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Description (Optional)</label>
+                        <textarea name="description" rows="2" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition" placeholder="Tell guests what to expect at your event..."></textarea>
+                    </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Venue Name</label>
                         <input type="text" name="venue_name" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition" placeholder="e.g. The Grand Hotel" required>
@@ -99,11 +122,19 @@
                             <input type="datetime-local" name="event_date" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition" required>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Theme Color</label>
-                            <div class="flex items-center space-x-3">
-                                <input type="color" name="theme_color" value="#0ea5e9" class="w-12 h-12 rounded-lg cursor-pointer border-0 p-0">
-                                <span class="text-sm text-slate-500">Pick your brand color</span>
-                            </div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">Timezone</label>
+                            <select name="timezone" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-2 focus:ring-brand-200 outline-none transition bg-white">
+                                @foreach(timezone_identifiers_list() as $tz)
+                                    <option value="{{ $tz }}" {{ $tz === 'Africa/Lagos' ? 'selected' : '' }}>{{ $tz }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Theme Color</label>
+                        <div class="flex items-center space-x-3">
+                            <input type="color" name="theme_color" value="#0ea5e9" class="w-12 h-12 rounded-lg cursor-pointer border-0 p-0">
+                            <span class="text-sm text-slate-500">Pick your brand color</span>
                         </div>
                     </div>
                     <div>
@@ -293,8 +324,16 @@
                         <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold text-slate-800 shadow-sm">
                             {{ \Carbon\Carbon::parse($event->event_date)->format('M d, Y') }}
                         </div>
+                        @if($event->is_featured)
+                        <div class="absolute top-4 left-4 bg-amber-400/95 text-slate-900 px-2.5 py-1 rounded-full text-xs font-bold shadow-sm">
+                            Featured
+                        </div>
+                        @endif
                     </div>
                     <div class="p-6 flex-1 flex flex-col">
+                        @if($event->category)
+                        <span class="inline-block self-start text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full mb-2">{{ $event->category }}</span>
+                        @endif
                         <h4 class="text-xl font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition">{{ $event->title }}</h4>
                         <p class="text-slate-500 text-sm mb-4 line-clamp-2 flex-1">{{ $event->description ?? 'Join us for this amazing event at ' . $event->venue_name }}</p>
                         
@@ -316,7 +355,7 @@
                         <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
                             <div class="text-sm font-semibold text-slate-700">
                                 @if($event->tickets && $event->tickets->count() > 0)
-                                    From ₦{{ number_format($event->tickets->min('price'), 2) }}
+                                    From {{ $event->currencySymbol() }}{{ number_format($event->tickets->min('price'), 2) }}
                                 @else
                                     Free Entry
                                 @endif

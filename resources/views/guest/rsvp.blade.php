@@ -63,7 +63,13 @@
             <div class="flex items-center justify-center text-slate-500 font-medium text-sm">
                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 {{ \Carbon\Carbon::parse($event->event_date)->format('l, F j, Y g:i A') }}
+                @if($event->timezone)
+                    <span class="ml-1 text-xs text-slate-400">({{ $event->timezone }})</span>
+                @endif
             </div>
+            @if($event->description)
+            <p class="mt-3 text-sm text-slate-600 leading-relaxed">{{ $event->description }}</p>
+            @endif
             @if($event->manual_directions)
             <div class="mt-4 p-4 bg-slate-50 rounded-xl border border-slate-100 text-left">
                 <div class="flex items-center text-slate-700 font-semibold mb-2 text-sm">
@@ -199,7 +205,7 @@
                                         @if($ticket->type === 'free')
                                             Free
                                         @else
-                                            ₦{{ number_format($ticket->price, 2) }}
+                                            {{ $event->currencySymbol() }}{{ number_format($ticket->price, 2) }}
                                         @endif
                                     </span>
                                 </div>

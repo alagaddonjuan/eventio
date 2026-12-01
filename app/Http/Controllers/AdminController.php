@@ -124,6 +124,15 @@ class AdminController extends Controller
         return back()->with('success', "Event has been {$status} successfully.");
     }
 
+    public function toggleFeatured(Event $event)
+    {
+        $event->is_featured = !$event->is_featured;
+        $event->save();
+
+        $status = $event->is_featured ? 'featured' : 'unfeatured';
+        return back()->with('success', "Event has been {$status} successfully.");
+    }
+
     public function transactions()
     {
         $transactions = \App\Models\Payment::with(['event.host', 'guest', 'ticket'])->latest()->paginate(50);
