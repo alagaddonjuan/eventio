@@ -41,7 +41,15 @@ class EventApiController extends Controller
 
         if ($request->filled('category')) {
             $category = strtolower(trim((string) $request->input('category')));
-            $query->whereRaw('LOWER(category) = ?', [$category]);
+            if ($category === 'other') {
+                $query->where(function ($q) {
+                    $q->whereRaw('LOWER(category) = ?', ['other'])
+                        ->orWhereNull('category')
+                        ->orWhere('category', '');
+                });
+            } else {
+                $query->whereRaw('LOWER(category) = ?', [$category]);
+            }
         }
 
         if ($request->boolean('featured')) {
@@ -89,15 +97,27 @@ class EventApiController extends Controller
      */
     public function categories(): JsonResponse
     {
-        $active = Event::query()
+        $baseQuery = Event::query()
             ->where('is_suspended', false)
-            ->where('event_date', '>=', Carbon::now())
+            ->where('event_date', '>=', Carbon::now());
+
+        $active = (clone $baseQuery)
             ->whereNotNull('category')
             ->where('category', '!=', '')
             ->distinct()
             ->orderBy('category')
             ->pluck('category')
             ->values();
+
+        $hasUncategorized = (clone $baseQuery)
+            ->where(function ($q) {
+                $q->whereNull('category')->orWhere('category', '');
+            })
+            ->exists();
+
+        if ($hasUncategorized && !$active->contains('Other')) {
+            $active = $active->push('Other')->sort()->values();
+        }
 
         return response()->json([
             'status' => 'success',

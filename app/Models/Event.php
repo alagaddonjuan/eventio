@@ -175,6 +175,10 @@ class Event extends Model
             return $this->banner_image;
         }
 
+        if (str_starts_with($this->banner_image, '/')) {
+            return url($this->banner_image);
+        }
+
         return url(Storage::url($this->banner_image));
     }
 

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <circle cx="950" cy="160" r="240" fill="#ffffff" fill-opacity="0.1"/>
+  <circle cx="240" cy="500" r="170" fill="#ffffff" fill-opacity="0.08"/>
+  <text x="80" y="300" font-family="Arial, sans-serif" font-size="56" font-weight="bold" fill="#ffffff">MUSIC &amp; CONCERTS</text>
+  <text x="80" y="360" font-family="Arial, sans-serif" font-size="28" fill="#fce7f3">Live Sound &amp; Stage Pass</text>
+</svg>

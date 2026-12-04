@@ -104,7 +104,7 @@ class EventResource extends JsonResource
             'id' => $this->id,
             'tracking_token' => $this->tracking_access_token,
             'title' => $this->title,
-            'category' => $this->category,
+            'category' => $this->category ?: 'Other',
             'description' => $this->description,
             'event_date' => $zonedDate?->toIso8601String(),
             'event_date_formatted' => $zonedDate?->format('M d, Y g:i A'),

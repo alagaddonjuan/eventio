@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\Guest;
 use App\Models\Ticket;
 use App\Models\User;
+use Database\Seeders\StagingEventSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -288,5 +289,52 @@ class EventApiTest extends TestCase
             ->assertRedirect();
 
         $this->assertTrue($event->fresh()->is_featured);
+    }
+
+    public function test_uncategorized_events_fallback_to_other_and_match_other_filter(): void
+    {
+        $host = User::factory()->create();
+
+        $uncategorized = $this->makeEvent($host, [
+            'title' => 'Uncategorized Gathering',
+            'category' => null,
+        ]);
+
+        $explicitOther = $this->makeEvent($host, [
+            'title' => 'Explicit Other Event',
+            'category' => 'Other',
+        ]);
+
+        $this->getJson('/api/events/categories')
+            ->assertOk()
+            ->assertJsonPath('data.active', ['Other']);
+
+        $this->getJson('/api/events?category=Other')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.category', 'Other')
+            ->assertJsonPath('data.1.category', 'Other');
+    }
+
+    public function test_staging_event_seeder_is_idempotent_and_populates_trending_featured_and_categories(): void
+    {
+        $this->seed(StagingEventSeeder::class);
+        $this->seed(StagingEventSeeder::class);
+
+        $this->assertDatabaseCount('events', 10);
+
+        $this->getJson('/api/events?trending=1&per_page=5')
+            ->assertOk()
+            ->assertJsonCount(5, 'data');
+
+        $this->getJson('/api/events?featured=1')
+            ->assertOk()
+            ->assertJsonPath('meta.total', 5);
+
+        $categoriesResponse = $this->getJson('/api/events/categories')->assertOk();
+        $this->assertCount(count(Event::CATEGORIES), $categoriesResponse->json('data.active'));
+
+        $techResponse = $this->getJson('/api/events?category=Tech+%26+Startups')->assertOk();
+        $this->assertStringContainsString('/images/staging/tech.svg', $techResponse->json('data.0.banner_url'));
     }
 }
