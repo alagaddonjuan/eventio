@@ -92,7 +92,7 @@
                 </p>
             </div>
 
-            @if($guest->ticket)
+            @if($guest->rsvp_status !== 'declined')
             <div class="mb-8 border-t border-dashed border-slate-300 pt-6 text-center">
                 <h3 class="text-sm font-bold text-slate-500 uppercase tracking-wider mb-4">Your Ticket</h3>
                 
@@ -110,7 +110,7 @@
                         <div class="px-6 py-4 flex-1 flex flex-col justify-between" style="transform: translateZ(40px);">
                             <div>
                                 <div class="text-2xl font-black text-slate-900 leading-none">{{ $guest->name }}</div>
-                                <div class="text-sm font-bold mt-1 uppercase" style="color: {{ $guest->event->theme_color ?? '#0ea5e9' }};">{{ $guest->ticket->name }} - {{ $guest->ticket->type }}</div>
+                                <div class="text-sm font-bold mt-1 uppercase" style="color: {{ $guest->event->theme_color ?? '#0ea5e9' }};">{{ $guest->ticket ? ($guest->ticket->name . ' - ' . $guest->ticket->type) : 'General Admission - free' }}</div>
                             </div>
                             
                             <div class="my-4 flex justify-center bg-white p-2 rounded-xl border border-slate-100 shadow-sm">
@@ -146,9 +146,10 @@
                     </a>
 
                     <!-- Calendar -->
+                    @if($guest->event->event_date)
                     @php
                         $startDate = $guest->event->event_date->format('Ymd\THis\Z');
-                        $endDate = $guest->event->event_date->addHours(3)->format('Ymd\THis\Z');
+                        $endDate = $guest->event->event_date->copy()->addHours(3)->format('Ymd\THis\Z');
                         $googleCalendarUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" . urlencode($guest->event->title) . "&dates={$startDate}/{$endDate}&details=" . urlencode("Access your digital ticket here: " . route('guest.portal', $guest->unique_token)) . "&location=" . urlencode($guest->event->venue_name);
                     @endphp
                     <div class="flex gap-2">
@@ -159,6 +160,7 @@
                             Download .ics
                         </a>
                     </div>
+                    @endif
                 </div>
             </div>
             @endif

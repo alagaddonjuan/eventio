@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Mail\GuestRsvpConfirmationEmail;
 use App\Models\Event;
+use App\Models\Guest;
 use App\Models\User;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -76,5 +78,59 @@ class GuestRsvpCsrfTest extends TestCase
 
         $jsonResponse = $this->postJson('/_test-419', ['email' => 'host@example.com']);
         $jsonResponse->assertStatus(419);
+    }
+
+    public function test_attending_guests_always_get_qr_ticket_even_without_ticket_tiers(): void
+    {
+        $host = User::factory()->create();
+        $event = Event::create([
+            'user_id' => $host->id,
+            'title' => 'Teniola Birthday Bash',
+            'venue_name' => 'Jazzies Garden',
+            'latitude' => 6.82,
+            'longitude' => 3.92,
+            'event_date' => now()->addDays(10),
+            'payment_status' => 'paid',
+            'tracking_access_token' => Str::random(32),
+        ]);
+
+        $attendingGuest = Guest::create([
+            'event_id' => $event->id,
+            'ticket_id' => null,
+            'name' => 'Michael Alaga',
+            'email' => 'michael@example.com',
+            'rsvp_status' => 'attending',
+            'unique_token' => Str::random(40),
+            'check_in_status' => 'pending',
+            'barcode_data' => Str::random(40),
+        ]);
+
+        $this->get("/portal/{$attendingGuest->unique_token}")
+            ->assertOk()
+            ->assertSee('Your Ticket')
+            ->assertSee('General Admission - free')
+            ->assertSee('<svg', false);
+
+        $this->get("/verify/{$attendingGuest->unique_token}")
+            ->assertOk()
+            ->assertSee('Michael Alaga');
+
+        $mailable = new GuestRsvpConfirmationEmail($attendingGuest);
+        $mailable->assertSeeInHtml('Your QR Ticket');
+        $mailable->assertSeeInHtml(urlencode(route('guest.verify', $attendingGuest->unique_token)));
+
+        $declinedGuest = Guest::create([
+            'event_id' => $event->id,
+            'ticket_id' => null,
+            'name' => 'Declined Guest',
+            'email' => 'declined@example.com',
+            'rsvp_status' => 'declined',
+            'unique_token' => Str::random(40),
+            'check_in_status' => 'pending',
+        ]);
+
+        $this->get("/portal/{$declinedGuest->unique_token}")
+            ->assertOk()
+            ->assertDontSee('Your Ticket');
     }
 }

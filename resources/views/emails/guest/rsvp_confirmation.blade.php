@@ -11,10 +11,10 @@ Your RSVP has been confirmed! We are thrilled to have you join us for this speci
 ### Your Personal Live-Tracking Portal & Ticket
 To ensure a seamless arrival experience, your host has provided a **Live-Tracking Portal**. 
 
-@if($guest->ticket)
+@if($guest->rsvp_status !== 'declined')
 **Your QR Ticket:**
 <div style="text-align: center; margin: 20px 0;">
-    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode($guest->barcode_data ?? $guest->unique_token) }}" alt="QR Code Ticket">
+    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ urlencode(route('guest.verify', $guest->unique_token)) }}" alt="QR Code Ticket">
 </div>
 @endif
 
