@@ -15,6 +15,8 @@
                 <span class="text-slate-600">|</span>
                 <a href="{{ route('admin.events') }}" class="text-indigo-400 hover:text-white transition font-medium">Events</a>
                 <span class="text-slate-600">|</span>
+                <a href="{{ route('admin.freelancers') }}" class="text-indigo-400 hover:text-white transition font-medium">Freelancers</a>
+                <span class="text-slate-600">|</span>
                 <a href="{{ route('admin.withdrawals.index') }}" class="text-indigo-400 hover:text-white transition font-medium">Payouts</a>
                 <span class="text-slate-600">|</span>
                 <a href="{{ route('admin.transactions') }}" class="text-indigo-400 hover:text-white transition font-medium">Transactions</a>

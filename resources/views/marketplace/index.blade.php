@@ -20,17 +20,22 @@
                     @endforeach
                 </div>
 
-                <a href="{{ route('marketplace.profile') }}" class="px-5 py-2.5 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-sm font-semibold rounded-xl hover:from-fuchsia-400 hover:to-purple-500 transition-all shadow-lg shadow-purple-500/30 whitespace-nowrap">
-                    Become a Vendor
-                </a>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('freelancer.index') }}" class="px-4 py-2.5 bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-sm font-semibold rounded-xl hover:bg-cyan-500/30 transition-all whitespace-nowrap">
+                        Onboard Vendors &amp; Earn
+                    </a>
+                    <a href="{{ route('marketplace.profile') }}" class="px-5 py-2.5 bg-gradient-to-r from-fuchsia-500 to-purple-600 text-white text-sm font-semibold rounded-xl hover:from-fuchsia-400 hover:to-purple-500 transition-all shadow-lg shadow-purple-500/30 whitespace-nowrap">
+                        Become a Vendor
+                    </a>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                 @forelse($vendors as $vendor)
                     <a href="{{ route('marketplace.show', $vendor) }}" class="group bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl overflow-hidden hover:border-indigo-500/50 hover:shadow-2xl hover:shadow-indigo-500/20 transition-all duration-300 flex flex-col">
                         <div class="h-48 bg-slate-800 relative overflow-hidden">
-                            @if($vendor->cover_image)
-                                <img src="{{ Storage::url($vendor->cover_image) }}" alt="{{ $vendor->business_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            @if($vendor->coverUrl())
+                                <img src="{{ $vendor->coverUrl() }}" alt="{{ $vendor->business_name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-indigo-900/50 to-purple-900/50 flex items-center justify-center text-indigo-300 group-hover:scale-105 transition-transform duration-500">
                                     <svg class="w-16 h-16 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>

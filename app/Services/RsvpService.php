@@ -16,6 +16,13 @@ use Illuminate\Support\Facades\Log;
 
 class RsvpService
 {
+    protected FreelancerService $freelancerService;
+
+    public function __construct(?FreelancerService $freelancerService = null)
+    {
+        $this->freelancerService = $freelancerService ?? app(FreelancerService::class);
+    }
+
     public function processSuccessfulPayment($reference, $pendingRsvp, $eventToken, $promoCodeId = null)
     {
         if (!$pendingRsvp || !$eventToken) {
@@ -116,6 +123,12 @@ class RsvpService
                         $promoterLink->increment('earnings', $commissionAmount);
                     }
                 }
+
+                $this->freelancerService->recordPaidTicketRewards(
+                    $event,
+                    $payment,
+                    $pendingRsvp['emails'][$i] ?? ''
+                );
                 
                 Mail::to($guest->email)->queue(new GuestRsvpConfirmationEmail($guest));
             }

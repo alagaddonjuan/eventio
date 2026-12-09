@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
+use App\Models\VendorBooking;
 use App\Models\VendorCategory;
 use App\Models\VendorProfile;
-use App\Models\VendorBooking;
+use App\Services\FreelancerService;
+use Illuminate\Http\Request;
 
 class MarketplaceController extends Controller
 {
@@ -68,20 +68,44 @@ class MarketplaceController extends Controller
             'business_name' => 'required|string|max:255',
             'vendor_category_id' => 'required|exists:vendor_categories,id',
             'description' => 'required|string',
-            'location' => 'nullable|string',
+            'location' => 'nullable|string|max:255',
+            'contact_phone' => 'nullable|string|max:40',
+            'contact_email' => 'nullable|email|max:255',
+            'website_or_social' => 'nullable|string|max:255',
             'base_price' => 'nullable|numeric|min:0',
+            'cover_image' => 'nullable|image|max:5120',
         ]);
+
+        $existing = VendorProfile::where('user_id', auth()->id())->first();
+        $freelancerService = app(FreelancerService::class);
+        $scout = !$existing ? $freelancerService->resolveScoutUser(auth()->id()) : null;
+
+        $attributes = [
+            'vendor_category_id' => $request->vendor_category_id,
+            'business_name' => $request->business_name,
+            'description' => $request->description,
+            'location' => $request->location,
+            'contact_phone' => $request->contact_phone,
+            'contact_email' => $request->contact_email,
+            'website_or_social' => $request->website_or_social,
+            'base_price' => $request->base_price,
+            'is_verified' => $existing ? $existing->is_verified : true,
+        ];
+
+        if ($request->hasFile('cover_image')) {
+            $attributes['cover_image'] = $request->file('cover_image')->store('vendors', 'public');
+        }
+
+        if ($scout) {
+            $attributes['submitted_by_freelancer_id'] = $scout->id;
+            $attributes['proof_code'] = $freelancerService->generateProofCode('VND');
+            $attributes['onboarding_status'] = 'pending_review';
+            $attributes['is_verified'] = false;
+        }
 
         $profile = VendorProfile::updateOrCreate(
             ['user_id' => auth()->id()],
-            [
-                'vendor_category_id' => $request->vendor_category_id,
-                'business_name' => $request->business_name,
-                'description' => $request->description,
-                'location' => $request->location,
-                'base_price' => $request->base_price,
-                'is_verified' => true, // Auto verify for demo purposes
-            ]
+            $attributes
         );
 
         return back()->with('success', 'Vendor profile updated successfully!');

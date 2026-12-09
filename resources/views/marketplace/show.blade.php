@@ -27,8 +27,8 @@
                     <!-- Cover Image & Basic Info -->
                     <div class="bg-white/5 backdrop-blur-md border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
                         <div class="h-64 bg-slate-800 relative">
-                            @if($vendorProfile->cover_image)
-                                <img src="{{ Storage::url($vendorProfile->cover_image) }}" alt="{{ $vendorProfile->business_name }}" class="w-full h-full object-cover">
+                            @if($vendorProfile->coverUrl())
+                                <img src="{{ $vendorProfile->coverUrl() }}" alt="{{ $vendorProfile->business_name }}" class="w-full h-full object-cover">
                             @else
                                 <div class="w-full h-full bg-gradient-to-br from-indigo-900 to-purple-900 flex items-center justify-center text-indigo-300">
                                     <svg class="w-24 h-24 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
@@ -87,7 +87,31 @@
                                 </div>
                                 <div>
                                     <div class="text-sm text-slate-500 mb-1">Base Price</div>
-                                    <div class="text-slate-200 text-lg font-semibold">${{ number_format($vendorProfile->base_price, 2) }}</div>
+                                    <div class="text-slate-200 text-lg font-semibold">₦{{ number_format($vendorProfile->base_price, 2) }}</div>
+                                </div>
+                            </div>
+                            @endif
+
+                            @if($vendorProfile->contact_phone)
+                            <div class="flex items-start">
+                                <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center mr-4 shrink-0">
+                                    <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                                </div>
+                                <div>
+                                    <div class="text-sm text-slate-500 mb-1">Phone / WhatsApp</div>
+                                    <div class="text-slate-200 text-sm">{{ $vendorProfile->contact_phone }}</div>
+                                </div>
+                            </div>
+                            @endif
+
+                            @if($vendorProfile->website_or_social)
+                            <div class="flex items-start">
+                                <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center mr-4 shrink-0">
+                                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-sm text-slate-500 mb-1">Website / Social</div>
+                                    <div class="text-indigo-300 text-sm break-all">{{ $vendorProfile->website_or_social }}</div>
                                 </div>
                             </div>
                             @endif

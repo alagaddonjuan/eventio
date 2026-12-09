@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use App\Models\Event;
+use App\Models\FreelancerEarning;
 use App\Models\Guest;
 use App\Models\Setting;
+use App\Models\User;
+use App\Models\VendorProfile;
+use App\Services\FreelancerService;
 use Illuminate\Http\Request;
 
 class AdminController extends Controller
@@ -137,5 +140,85 @@ class AdminController extends Controller
     {
         $transactions = \App\Models\Payment::with(['event.host', 'guest', 'ticket'])->latest()->paginate(50);
         return view('admin.transactions', compact('transactions'));
+    }
+
+    public function freelancers(Request $request, FreelancerService $freelancerService)
+    {
+        $proofSearch = trim((string) $request->query('proof', ''));
+
+        $vendorsQuery = VendorProfile::with(['category', 'freelancer'])
+            ->whereNotNull('submitted_by_freelancer_id');
+
+        $eventsQuery = Event::with(['freelancer', 'tickets', 'freelancerEarnings'])
+            ->withCount('guests')
+            ->whereNotNull('submitted_by_freelancer_id');
+
+        if ($proofSearch !== '') {
+            $vendorsQuery->where('proof_code', 'like', "%{$proofSearch}%");
+            $eventsQuery->where('proof_code', 'like', "%{$proofSearch}%");
+        }
+
+        $vendors = $vendorsQuery->latest()->paginate(20, ['*'], 'vendors_page')->withQueryString();
+        $events = $eventsQuery->latest()->paginate(20, ['*'], 'events_page')->withQueryString();
+        $recentEarnings = FreelancerEarning::with('freelancer')->latest()->take(20)->get();
+        $settings = $freelancerService->getSettings();
+
+        return view('admin.freelancers', compact(
+            'vendors',
+            'events',
+            'recentEarnings',
+            'settings',
+            'proofSearch'
+        ));
+    }
+
+    public function updateFreelancerSettings(Request $request)
+    {
+        $validated = $request->validate([
+            'freelancer_vendor_bonus' => 'required|numeric|min:0',
+            'freelancer_paid_event_bonus' => 'required|numeric|min:0',
+            'freelancer_ticket_commission_percent' => 'required|numeric|min:0|max:50',
+        ]);
+
+        foreach ($validated as $key => $value) {
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => (string) $value, 'type' => 'string']
+            );
+        }
+
+        return back()->with('success', 'Freelancer reward settings updated.');
+    }
+
+    public function approveVendor(VendorProfile $vendorProfile, FreelancerService $freelancerService)
+    {
+        $vendorProfile->update([
+            'is_verified' => true,
+            'onboarding_status' => 'approved',
+            'rejection_reason' => null,
+        ]);
+
+        $freelancerService->awardVendorBonus($vendorProfile);
+
+        return back()->with('success', "Vendor '{$vendorProfile->business_name}' approved and freelancer bonus credited.");
+    }
+
+    public function rejectVendor(Request $request, VendorProfile $vendorProfile)
+    {
+        $request->validate([
+            'rejection_reason' => 'required|string|max:500',
+        ]);
+
+        $vendorProfile->update([
+            'is_verified' => false,
+            'onboarding_status' => 'rejected',
+            'rejection_reason' => $request->rejection_reason,
+        ]);
+
+        FreelancerEarning::where('vendor_profile_id', $vendorProfile->id)
+            ->where('source_type', 'vendor_bonus')
+            ->update(['status' => 'revoked']);
+
+        return back()->with('success', "Vendor '{$vendorProfile->business_name}' rejected.");
     }
 }

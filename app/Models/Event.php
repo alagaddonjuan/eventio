@@ -35,6 +35,8 @@ class Event extends Model
 
     protected $fillable = [
         'user_id',
+        'submitted_by_freelancer_id',
+        'organizer_email',
         'title',
         'category',
         'description',
@@ -47,6 +49,9 @@ class Event extends Model
         'payment_status',
         'currency',
         'tracking_access_token',
+        'proof_code',
+        'claim_token',
+        'claimed_at',
         'manual_directions',
         'stream_status',
         'mux_stream_id',
@@ -62,6 +67,7 @@ class Event extends Model
 
     protected $casts = [
         'event_date' => 'datetime',
+        'claimed_at' => 'datetime',
         'latitude' => 'decimal:8',
         'longitude' => 'decimal:8',
         'simulcast_targets' => 'array',
@@ -141,6 +147,16 @@ class Event extends Model
     public function cohosts()
     {
         return $this->hasMany(EventCohost::class);
+    }
+
+    public function freelancer()
+    {
+        return $this->belongsTo(User::class, 'submitted_by_freelancer_id');
+    }
+
+    public function freelancerEarnings()
+    {
+        return $this->hasMany(FreelancerEarning::class);
     }
 
     public function canBeManagedBy($user_id)

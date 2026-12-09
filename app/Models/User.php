@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'google_id',
+        'scout_code',
         'is_suspended',
     ];
 
@@ -73,9 +74,30 @@ class User extends Authenticatable
             $query->where('user_id', $this->id);
         })->where('status', 'successful')->sum('host_payout');
 
-        $totalWithdrawnOrPending = $this->withdrawals()->whereIn('status', ['pending', 'approved', 'processing'])->sum('amount');
+        $freelancerEarned = \App\Models\FreelancerEarning::where('freelancer_id', $this->id)
+            ->where('status', 'approved')
+            ->sum('amount');
 
-        return max(0, $totalEarned - $totalWithdrawnOrPending);
+        $totalWithdrawnOrPending = $this->withdrawals()
+            ->whereIn('status', ['pending', 'approved', 'processing', 'paid'])
+            ->sum('amount');
+
+        return max(0, ($totalEarned + $freelancerEarned) - $totalWithdrawnOrPending);
+    }
+
+    public function freelancerEarnings()
+    {
+        return $this->hasMany(FreelancerEarning::class, 'freelancer_id');
+    }
+
+    public function onboardedVendors()
+    {
+        return $this->hasMany(VendorProfile::class, 'submitted_by_freelancer_id');
+    }
+
+    public function onboardedEvents()
+    {
+        return $this->hasMany(Event::class, 'submitted_by_freelancer_id');
     }
 
     public function vendorProfile()

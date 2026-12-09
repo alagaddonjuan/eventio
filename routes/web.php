@@ -94,9 +94,19 @@ Route::middleware('auth')->group(function () {
     // Promoter Dashboard
     Route::get('/promoter', [\App\Http\Controllers\PromoterController::class, 'index'])->name('promoter.dashboard');
     Route::post('/promoter/join/{event}', [\App\Http\Controllers\PromoterController::class, 'join'])->name('promoter.join');
+
+    // Freelancer / Scout Room & Ownership Claim
+    Route::get('/freelancer', [\App\Http\Controllers\FreelancerController::class, 'index'])->name('freelancer.index');
+    Route::post('/freelancer/vendors', [\App\Http\Controllers\FreelancerController::class, 'storeVendor'])->name('freelancer.vendors.store');
+    Route::post('/freelancer/events', [\App\Http\Controllers\FreelancerController::class, 'storeEvent'])->name('freelancer.events.store');
+    Route::get('/claim/vendor/{token}', [\App\Http\Controllers\FreelancerController::class, 'showClaimVendor'])->name('claim.vendor.show');
+    Route::post('/claim/vendor/{token}', [\App\Http\Controllers\FreelancerController::class, 'claimVendor'])->name('claim.vendor.store');
+    Route::get('/claim/event/{token}', [\App\Http\Controllers\FreelancerController::class, 'showClaimEvent'])->name('claim.event.show');
+    Route::post('/claim/event/{token}', [\App\Http\Controllers\FreelancerController::class, 'claimEvent'])->name('claim.event.store');
 });
 
-// Promoter Tracking Route
+// Public Scout & Promoter Tracking Routes
+Route::get('/scout/{code}', [\App\Http\Controllers\FreelancerController::class, 'trackScout'])->name('scout.track');
 Route::get('/ref/{code}', [\App\Http\Controllers\PromoterController::class, 'track'])->name('promoter.track');
 // Master Admin Routes
 Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -122,6 +132,12 @@ Route::middleware(['auth', 'is_admin'])->prefix('admin')->name('admin.')->group(
 
     // Transactions
     Route::get('/transactions', [\App\Http\Controllers\AdminController::class, 'transactions'])->name('transactions');
+
+    // Freelancer / Scout Verification & Rewards
+    Route::get('/freelancers', [\App\Http\Controllers\AdminController::class, 'freelancers'])->name('freelancers');
+    Route::post('/freelancers/settings', [\App\Http\Controllers\AdminController::class, 'updateFreelancerSettings'])->name('freelancers.settings');
+    Route::post('/freelancers/vendors/{vendorProfile}/approve', [\App\Http\Controllers\AdminController::class, 'approveVendor'])->name('freelancers.vendors.approve');
+    Route::post('/freelancers/vendors/{vendorProfile}/reject', [\App\Http\Controllers\AdminController::class, 'rejectVendor'])->name('freelancers.vendors.reject');
 });
 
 // Guest portal (no login required)

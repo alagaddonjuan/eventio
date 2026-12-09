@@ -35,6 +35,11 @@
                         {{ __('Promoter Hub') }}
                     </a>
 
+                    <a href="{{ route('freelancer.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-150 {{ request()->routeIs('freelancer.*') ? 'border-cyan-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-600' }}">
+                        <svg class="w-4 h-4 mr-1.5 {{ request()->routeIs('freelancer.*') ? 'text-cyan-400' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        {{ __('Freelancer Room') }}
+                    </a>
+
                     @if(auth()->check() && auth()->user()->is_admin)
                     <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-150 {{ request()->routeIs('admin.*') ? 'border-indigo-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-600' }}">
                         {{ __('Admin Dashboard') }}
@@ -115,6 +120,9 @@
             </a>
             <a href="{{ route('promoter.dashboard') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('promoter.*') ? 'border-emerald-400 text-emerald-300 bg-emerald-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">
                 {{ __('Promoter Hub') }}
+            </a>
+            <a href="{{ route('freelancer.index') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('freelancer.*') ? 'border-cyan-400 text-cyan-300 bg-cyan-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">
+                {{ __('Freelancer Room') }}
             </a>
             @if(auth()->check() && auth()->user()->is_admin)
             <a href="{{ route('admin.dashboard') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('admin.*') ? 'border-indigo-400 text-indigo-300 bg-indigo-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">

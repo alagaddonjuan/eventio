@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
-use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Auth;
+use App\Services\FreelancerService;
 use App\Services\MuxService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class EventController extends Controller
 {
@@ -46,11 +47,20 @@ class EventController extends Controller
     public function store(Request $request)
     {
         $validated = $this->validateEventPayload($request);
+        $freelancerService = app(FreelancerService::class);
+        $scout = $freelancerService->resolveScoutUser(Auth::id());
 
-        $event = Auth::user()->events()->create(array_merge($validated, [
+        $attributes = array_merge($validated, [
             'tracking_access_token' => Str::random(60),
             'payment_status' => 'paid', // Bypassed for now
-        ]));
+        ]);
+
+        if ($scout) {
+            $attributes['submitted_by_freelancer_id'] = $scout->id;
+            $attributes['proof_code'] = $freelancerService->generateProofCode('EVT');
+        }
+
+        $event = Auth::user()->events()->create($attributes);
 
         \Illuminate\Support\Facades\Mail::to(Auth::user()->email)->send(new \App\Mail\EventCreatedEmail($event));
 
