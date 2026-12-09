@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BankAccount;
 use App\Models\Event;
 use App\Models\FreelancerEarning;
 use App\Models\Payment;
@@ -12,6 +13,7 @@ use App\Models\VendorProfile;
 use App\Services\RsvpService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -269,5 +271,90 @@ class FreelancerSystemTest extends TestCase
             'title' => 'Scout Referred Gala',
             'submitted_by_freelancer_id' => $scout->id,
         ]);
+    }
+
+    public function test_withdrawals_enforce_minimum_accumulated_amount_and_cli_password_command_works(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $freelancer = User::factory()->create();
+
+        BankAccount::create([
+            'user_id' => $freelancer->id,
+            'bank_name' => 'GTBank',
+            'account_number' => '0123456789',
+            'account_name' => 'Scout User',
+        ]);
+
+        FreelancerEarning::create([
+            'freelancer_id' => $freelancer->id,
+            'source_type' => 'vendor_bonus',
+            'amount' => 300,
+            'status' => 'approved',
+            'description' => 'Initial bonus',
+        ]);
+
+        // Blocked below default ₦2,000 minimum threshold
+        $this->actingAs($freelancer)
+            ->get('/withdrawals')
+            ->assertOk()
+            ->assertSee('Minimum Withdrawal Threshold')
+            ->assertSee('2,000.00');
+
+        $this->actingAs($freelancer)
+            ->post('/withdrawals', ['amount' => 300])
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertDatabaseCount('withdrawals', 0);
+
+        // Admin raises minimum withdrawal to ₦5,000
+        $this->actingAs($admin)
+            ->post('/admin/freelancers/settings', [
+                'freelancer_vendor_bonus' => 300,
+                'freelancer_paid_event_bonus' => 500,
+                'freelancer_ticket_commission_percent' => 1.5,
+                'min_withdrawal_amount' => 5000,
+            ])
+            ->assertRedirect();
+
+        // Add enough earnings to reach ₦5,300
+        FreelancerEarning::create([
+            'freelancer_id' => $freelancer->id,
+            'source_type' => 'paid_event_bonus',
+            'amount' => 5000,
+            'status' => 'approved',
+            'description' => 'Accumulated earnings',
+        ]);
+
+        // Trying ₦4,000 below ₦5,000 fails validation
+        $this->actingAs($freelancer)
+            ->post('/withdrawals', ['amount' => 4000])
+            ->assertSessionHasErrors('amount');
+
+        // Requesting ₦5,000 succeeds and leaves ₦300 available
+        $this->actingAs($freelancer)
+            ->post('/withdrawals', ['amount' => 5000])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        $this->assertEquals(300.00, $freelancer->fresh()->availableBalance());
+
+        // CLI password reset command updates password & promotes admin
+        $target = User::factory()->create([
+            'email' => 'michael.a@q4iltd.com',
+            'is_admin' => false,
+            'email_verified_at' => null,
+        ]);
+
+        $this->artisan('user:set-password', [
+            'email' => 'michael.a@q4iltd.com',
+            '--password' => 'NewSecret123!',
+            '--admin' => true,
+        ])->assertSuccessful();
+
+        $target->refresh();
+        $this->assertTrue((bool) $target->is_admin);
+        $this->assertNotNull($target->email_verified_at);
+        $this->assertTrue(Hash::check('NewSecret123!', $target->password));
     }
 }

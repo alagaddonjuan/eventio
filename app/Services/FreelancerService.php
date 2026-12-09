@@ -15,11 +15,12 @@ class FreelancerService
     public const DEFAULT_VENDOR_BONUS = 300.00;
     public const DEFAULT_PAID_EVENT_BONUS = 500.00;
     public const DEFAULT_TICKET_COMMISSION_PERCENT = 1.50;
+    public const DEFAULT_MIN_WITHDRAWAL = 2000.00;
 
     /**
-     * Retrieve admin-configurable freelancer reward settings.
+     * Retrieve admin-configurable freelancer reward and payout settings.
      *
-     * @return array{vendor_bonus: float, paid_event_bonus: float, ticket_commission_percent: float}
+     * @return array{vendor_bonus: float, paid_event_bonus: float, ticket_commission_percent: float, min_withdrawal: float}
      */
     public function getSettings(): array
     {
@@ -27,6 +28,7 @@ class FreelancerService
             'freelancer_vendor_bonus' => self::DEFAULT_VENDOR_BONUS,
             'freelancer_paid_event_bonus' => self::DEFAULT_PAID_EVENT_BONUS,
             'freelancer_ticket_commission_percent' => self::DEFAULT_TICKET_COMMISSION_PERCENT,
+            'min_withdrawal_amount' => self::DEFAULT_MIN_WITHDRAWAL,
         ];
 
         $stored = Setting::whereIn('key', array_keys($keys))->pluck('value', 'key');
@@ -35,7 +37,13 @@ class FreelancerService
             'vendor_bonus' => (float) ($stored['freelancer_vendor_bonus'] ?? $keys['freelancer_vendor_bonus']),
             'paid_event_bonus' => (float) ($stored['freelancer_paid_event_bonus'] ?? $keys['freelancer_paid_event_bonus']),
             'ticket_commission_percent' => (float) ($stored['freelancer_ticket_commission_percent'] ?? $keys['freelancer_ticket_commission_percent']),
+            'min_withdrawal' => max(100.0, (float) ($stored['min_withdrawal_amount'] ?? $keys['min_withdrawal_amount'])),
         ];
+    }
+
+    public function getMinWithdrawalAmount(): float
+    {
+        return $this->getSettings()['min_withdrawal'];
     }
 
     /**

@@ -31,7 +31,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
                     <h3 class="text-lg font-bold text-white mb-4">Freelancer Reward &amp; Commission Rules</h3>
-                    <form action="{{ route('admin.freelancers.settings') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+                    <form action="{{ route('admin.freelancers.settings') }}" method="POST" class="grid grid-cols-1 sm:grid-cols-5 gap-4 items-end">
                         @csrf
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Vendor Bonus (₦)</label>
@@ -44,6 +44,10 @@
                         <div>
                             <label class="block text-xs text-slate-400 mb-1">Ticket Commission (%)</label>
                             <input type="number" step="0.01" min="0" max="50" name="freelancer_ticket_commission_percent" value="{{ $settings['ticket_commission_percent'] }}" required class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-slate-400 mb-1">Min Withdrawal (₦)</label>
+                            <input type="number" step="0.01" min="100" name="min_withdrawal_amount" value="{{ $settings['min_withdrawal'] }}" required class="w-full bg-slate-950 border border-slate-700 text-white rounded-xl p-2.5 text-sm">
                         </div>
                         <button type="submit" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl text-sm transition">
                             Save Rules

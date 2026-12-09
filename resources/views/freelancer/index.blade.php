@@ -78,6 +78,7 @@
                         <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Freelancer Earnings</div>
                         <div class="text-3xl font-black text-emerald-400 mt-1">₦{{ number_format($totalEarned, 2) }}</div>
                         <div class="text-xs text-slate-400 mt-2">Withdrawable Wallet Balance: <span class="text-white font-semibold">₦{{ number_format($availableBalance, 2) }}</span></div>
+                        <div class="text-xs text-amber-300/90 mt-1">Minimum Payout Threshold: <span class="font-semibold">₦{{ number_format($settings['min_withdrawal'], 2) }}</span></div>
                     </div>
                     <div class="grid grid-cols-2 gap-3 mt-6 pt-4 border-t border-white/10">
                         <div>

@@ -33,7 +33,24 @@
                     <div class="absolute -top-24 -right-24 w-48 h-48 bg-emerald-500/20 rounded-full blur-3xl"></div>
                     <div class="relative z-10">
                         <h3 class="text-lg font-bold text-slate-300 mb-2">Available Balance</h3>
-                        <div class="text-4xl font-black text-white mb-6">₦{{ number_format($availableBalance, 2) }}</div>
+                        <div class="text-4xl font-black text-white mb-4">₦{{ number_format($availableBalance, 2) }}</div>
+
+                        @php
+                            $minThreshold = $minWithdrawal ?? 2000;
+                            $progressPct = $minThreshold > 0 ? min(100, round(($availableBalance / $minThreshold) * 100)) : 100;
+                            $amountNeeded = max(0, $minThreshold - $availableBalance);
+                        @endphp
+                        <div class="bg-slate-950/60 p-4 rounded-xl border border-slate-800 mb-6">
+                            <div class="flex justify-between text-xs font-medium mb-2">
+                                <span class="text-slate-400">Minimum Withdrawal Threshold</span>
+                                <span class="{{ $amountNeeded > 0 ? 'text-amber-400' : 'text-emerald-400' }} font-bold">
+                                    {{ $amountNeeded > 0 ? '₦' . number_format($amountNeeded, 2) . ' more needed' : 'Unlocked!' }} (Min: ₦{{ number_format($minThreshold, 2) }})
+                                </span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                                <div class="h-2 rounded-full {{ $amountNeeded > 0 ? 'bg-amber-400' : 'bg-emerald-400' }}" style="width: {{ $progressPct }}%"></div>
+                            </div>
+                        </div>
                         
                         @if($bankAccount)
                             <div class="bg-slate-950/50 p-4 rounded-xl border border-slate-800 mb-6">
@@ -53,9 +70,9 @@
                             @csrf
                             <div class="mb-4">
                                 <label class="block text-sm font-medium text-slate-400 mb-2">Withdrawal Amount (₦)</label>
-                                <input type="number" step="0.01" min="100" max="{{ $availableBalance }}" name="amount" class="block w-full rounded-xl bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-indigo-500 focus:ring-indigo-500/20" placeholder="e.g. 5000" required @if(!$bankAccount || $availableBalance < 100) disabled @endif>
+                                <input type="number" step="0.01" min="{{ $minThreshold }}" max="{{ $availableBalance }}" name="amount" class="block w-full rounded-xl bg-slate-950 border-slate-700 text-white placeholder-slate-500 focus:border-indigo-500 focus:ring-indigo-500/20" placeholder="Min ₦{{ number_format($minThreshold, 2) }}" required @if(!$bankAccount || $availableBalance < $minThreshold) disabled @endif>
                             </div>
-                            <button type="submit" class="w-full px-4 py-3 rounded-xl font-bold transition-all duration-300 bg-indigo-500 hover:bg-indigo-600 text-white shadow-lg shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed" @if(!$bankAccount || $availableBalance < 100) disabled @endif>
+                            <button type="submit" class="w-full px-4 py-3 rounded-xl font-bold transition-all duration-300 bg-indigo-500 hover:bg-indigo-600 text-white shadow-lg shadow-indigo-500/25 disabled:opacity-50 disabled:cursor-not-allowed" @if(!$bankAccount || $availableBalance < $minThreshold) disabled @endif>
                                 Request Payout
                             </button>
                         </form>

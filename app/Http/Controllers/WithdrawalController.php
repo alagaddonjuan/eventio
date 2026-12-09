@@ -3,33 +3,45 @@
 namespace App\Http\Controllers;
 
 use App\Models\Withdrawal;
+use App\Services\FreelancerService;
 use Illuminate\Http\Request;
 
 class WithdrawalController extends Controller
 {
+    public function __construct(protected ?FreelancerService $freelancerService = null)
+    {
+        $this->freelancerService = $freelancerService ?? app(FreelancerService::class);
+    }
+
     // Host: View withdrawals and request form
     public function index()
     {
         $user = auth()->user();
         $withdrawals = $user->withdrawals()->latest()->get();
-        $availableBalance = $user->availableBalance();
+        $availableBalance = (float) $user->availableBalance();
+        $minWithdrawal = $this->freelancerService->getMinWithdrawalAmount();
         $bankAccount = $user->bankAccount;
 
-        return view('host.withdrawals.index', compact('withdrawals', 'availableBalance', 'bankAccount'));
+        return view('host.withdrawals.index', compact('withdrawals', 'availableBalance', 'minWithdrawal', 'bankAccount'));
     }
 
     // Host: Request withdrawal
     public function store(Request $request)
     {
         $user = auth()->user();
-        $availableBalance = $user->availableBalance();
+        $availableBalance = (float) $user->availableBalance();
+        $minWithdrawal = $this->freelancerService->getMinWithdrawalAmount();
 
         if (!$user->bankAccount) {
             return back()->with('error', 'Please add a bank account before requesting a withdrawal.');
         }
 
+        if ($availableBalance < $minWithdrawal) {
+            return back()->with('error', 'You need at least ₦' . number_format($minWithdrawal, 2) . ' in accumulated earnings before requesting a withdrawal.');
+        }
+
         $request->validate([
-            'amount' => ['required', 'numeric', 'min:100', 'max:' . $availableBalance],
+            'amount' => ['required', 'numeric', 'min:' . $minWithdrawal, 'max:' . $availableBalance],
         ]);
 
         Withdrawal::create([
@@ -45,7 +57,9 @@ class WithdrawalController extends Controller
     public function adminIndex()
     {
         $withdrawals = Withdrawal::with('user.bankAccount')->latest()->paginate(20);
-        return view('admin.withdrawals.index', compact('withdrawals'));
+        $minWithdrawal = $this->freelancerService->getMinWithdrawalAmount();
+
+        return view('admin.withdrawals.index', compact('withdrawals', 'minWithdrawal'));
     }
 
     // Admin: Update status (Approve/Reject)

@@ -10,6 +10,8 @@
             <div class="flex space-x-4 text-sm md:text-base">
                 <a href="{{ route('admin.dashboard') }}" class="text-indigo-400 hover:text-white transition font-medium">Dashboard</a>
                 <span class="text-slate-600">|</span>
+                <a href="{{ route('admin.freelancers') }}" class="text-indigo-400 hover:text-white transition font-medium">Freelancers &amp; Rules</a>
+                <span class="text-slate-600">|</span>
                 <span class="text-white font-medium">Withdrawals</span>
             </div>
         </div>

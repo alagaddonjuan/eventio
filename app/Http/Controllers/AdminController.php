@@ -178,16 +178,20 @@ class AdminController extends Controller
             'freelancer_vendor_bonus' => 'required|numeric|min:0',
             'freelancer_paid_event_bonus' => 'required|numeric|min:0',
             'freelancer_ticket_commission_percent' => 'required|numeric|min:0|max:50',
+            'min_withdrawal_amount' => 'nullable|numeric|min:100',
         ]);
 
         foreach ($validated as $key => $value) {
+            if ($value === null) {
+                continue;
+            }
             Setting::updateOrCreate(
                 ['key' => $key],
                 ['value' => (string) $value, 'type' => 'string']
             );
         }
 
-        return back()->with('success', 'Freelancer reward settings updated.');
+        return back()->with('success', 'Freelancer reward & withdrawal rules updated.');
     }
 
     public function approveVendor(VendorProfile $vendorProfile, FreelancerService $freelancerService)
