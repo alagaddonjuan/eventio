@@ -86,6 +86,12 @@
                 {{ session('success') }}
             </div>
         @else
+            @if (session('error'))
+                <div class="bg-amber-100 border border-amber-300 text-amber-800 px-4 py-3 rounded-lg mb-6 text-sm font-medium" role="alert">
+                    {{ session('error') }}
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-6" role="alert">
                     <strong class="font-bold">Oops!</strong>
@@ -105,7 +111,7 @@
                         <p class="text-slate-500 text-sm">Tickets are currently sold out. Join the waitlist and we'll notify you if a spot opens up!</p>
                     </div>
                     
-                    <form action="{{ route('guest.waitlist', $event->tracking_access_token) }}" method="POST">
+                    <form action="{{ route('guest.waitlist', $event->tracking_access_token, false) }}" method="POST">
                         @csrf
                         <div class="mb-4">
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Full Name</label>
@@ -129,7 +135,7 @@
                     </div>
                 @endif
             @else
-                <form action="{{ route('guest.store', $event->tracking_access_token) }}" method="POST">
+                <form action="{{ route('guest.store', $event->tracking_access_token, false) }}" method="POST">
                     @csrf
                     <div class="mb-5">
                         <label for="quantity" class="block text-sm font-semibold text-slate-700 mb-2">How many people are attending?</label>

@@ -104,7 +104,7 @@
                         @if($event->banner_image)
                             <div class="mb-3">
                                 <p class="text-sm text-slate-500 mb-2">Current Banner:</p>
-                                <img src="{{ asset('storage/' . $event->banner_image) }}" alt="Event Banner" class="w-full h-32 object-cover rounded-xl border border-slate-200">
+                                <img src="{{ $event->bannerUrl() }}" alt="Event Banner" class="w-full h-32 object-cover rounded-xl border border-slate-200">
                             </div>
                         @endif
                         <input type="file" name="banner_image" accept="image/*" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
