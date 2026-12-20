@@ -102,7 +102,7 @@
                             
                             <div class="mb-5">
                                 <label class="block text-sm font-bold text-slate-700 mb-2">Ticket Name</label>
-                                <input type="text" name="name" required class="w-full rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 px-4 py-3" placeholder="e.g. VIP Access">
+                                <input type="text" name="name" required class="w-full rounded-xl border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 px-4 py-3" placeholder="e.g. VIP Access">
                             </div>
 
                             <div class="mb-5">
@@ -126,13 +126,13 @@
                                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                         <span class="text-slate-500 font-bold">₦</span>
                                     </div>
-                                    <input type="number" step="0.01" min="0" name="price" id="priceField" class="w-full pl-8 rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 px-4 py-3" placeholder="25.00">
+                                    <input type="number" step="0.01" min="0" name="price" id="priceField" class="w-full pl-9 rounded-xl border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 px-4 py-3" placeholder="25.00">
                                 </div>
                             </div>
 
                             <div class="mb-6">
                                 <label class="block text-sm font-bold text-slate-700 mb-2">Capacity</label>
-                                <input type="number" min="1" name="capacity" class="w-full rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 px-4 py-3" placeholder="e.g. 100 (Leave blank for unlimited)">
+                                <input type="number" min="1" name="capacity" class="w-full rounded-xl border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 px-4 py-3" placeholder="e.g. 100 (Leave blank for unlimited)">
                             </div>
 
                             <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0">
