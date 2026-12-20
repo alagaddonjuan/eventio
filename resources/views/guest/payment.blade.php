@@ -167,20 +167,6 @@
                                 stopPolling();
                                 window.location.href = data.redirect;
                             }
-                            if (data.debug) {
-                                let debugDiv = document.getElementById('debug-info');
-                                if (!debugDiv) {
-                                    debugDiv = document.createElement('pre');
-                                    debugDiv.id = 'debug-info';
-                                    debugDiv.style.marginTop = '20px';
-                                    debugDiv.style.fontSize = '10px';
-                                    debugDiv.style.whiteSpace = 'pre-wrap';
-                                    debugDiv.style.wordBreak = 'break-all';
-                                    let warningBox = document.querySelector('.bg-amber-50');
-                                    if (warningBox) warningBox.after(debugDiv);
-                                }
-                                debugDiv.textContent = 'Debug: ' + (typeof data.debug === 'object' ? JSON.stringify(data.debug) : data.debug);
-                            }
                         })
                         .catch(err => console.error('Polling error:', err));
                 }, 3000); // Check every 3 seconds

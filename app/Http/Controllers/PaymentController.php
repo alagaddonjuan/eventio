@@ -160,10 +160,7 @@ class PaymentController extends Controller
         $verifyResult = $this->gatewayService->verifyPayment($reference);
 
         if (!$verifyResult['success']) {
-            return response()->json([
-                'status' => 'pending', 
-                'debug' => 'All endpoints failed. Logs: ' . json_encode($verifyResult['debugLogs'])
-            ]);
+            return response()->json(['status' => 'pending']);
         }
 
         $verifyResponse = $verifyResult['data'];
@@ -184,7 +181,7 @@ class PaymentController extends Controller
             }
         }
 
-        return response()->json(['status' => 'pending', 'debug' => $verifyResponse]);
+        return response()->json(['status' => 'pending']);
     }
 
     /**
