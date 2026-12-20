@@ -126,7 +126,7 @@
                                     <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                         <span class="text-slate-500 font-bold">₦</span>
                                     </div>
-                                    <input type="number" step="0.01" min="0" name="price" id="priceField" class="w-full pl-9 rounded-xl border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 px-4 py-3" placeholder="25.00">
+                                    <input type="number" step="0.01" min="0" name="price" id="priceField" style="padding-left: 2.5rem;" class="w-full pl-10 pr-4 py-3 rounded-xl border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200" placeholder="25.00">
                                 </div>
                             </div>
 
