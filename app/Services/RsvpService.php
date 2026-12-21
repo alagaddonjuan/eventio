@@ -129,8 +129,16 @@ class RsvpService
                     $payment,
                     $pendingRsvp['emails'][$i] ?? ''
                 );
-                
-                Mail::to($guest->email)->queue(new GuestRsvpConfirmationEmail($guest));
+
+                try {
+                    Mail::to($guest->email)->send(new GuestRsvpConfirmationEmail($guest));
+                } catch (\Throwable $e) {
+                    Log::error('Failed to send GuestRsvpConfirmationEmail.', [
+                        'guest_id' => $guest->id,
+                        'email' => $guest->email,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
             }
             
             if ($promo) {
@@ -139,7 +147,32 @@ class RsvpService
         });
         
         $totalGuests = $event->guests()->count();
-        Mail::to($event->user->email)->queue(new HostBatchRsvpNotificationEmail($event, $totalGuests));
+        try {
+            if ($event->user && $event->user->email) {
+                Mail::to($event->user->email)->send(new HostBatchRsvpNotificationEmail($event, $totalGuests));
+            }
+        } catch (\Throwable $e) {
+            Log::error('Failed to send HostBatchRsvpNotificationEmail.', [
+                'event_id' => $event->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        app(AdminNotificationService::class)->notify(
+            "Paid Ticket Sale: {$event->title}",
+            'New Paid Ticket Purchase',
+            "A paid ticket order was completed for {$event->title}.",
+            [
+                'Event' => $event->title,
+                'Ticket' => $ticket->name,
+                'Quantity' => (string) $qty,
+                'Total Paid' => $event->currencySymbol() . number_format($totalAmount, 2),
+                'Reference' => (string) $reference,
+                'Primary Guest' => ($pendingRsvp['names'][0] ?? 'Guest') . ' (' . ($pendingRsvp['emails'][0] ?? 'N/A') . ')',
+            ],
+            route('admin.dashboard'),
+            'View Admin Dashboard'
+        );
 
         Log::info("RSVP processed successfully for reference $reference");
 

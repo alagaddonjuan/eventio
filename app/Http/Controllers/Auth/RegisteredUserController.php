@@ -52,6 +52,19 @@ class RegisteredUserController extends Controller
 
         \Illuminate\Support\Facades\Mail::to($user->email)->send(new \App\Mail\WelcomeHostEmail($user));
 
+        app(\App\Services\AdminNotificationService::class)->notify(
+            "New Host Signup: {$user->name}",
+            'New User Registered',
+            "{$user->name} just registered a new Eventio account.",
+            [
+                'Name' => $user->name,
+                'Email' => $user->email,
+                'Method' => 'Email & Password',
+            ],
+            route('admin.dashboard'),
+            'View Admin Dashboard'
+        );
+
         Auth::login($user);
 
         return redirect(route('dashboard', absolute: false));

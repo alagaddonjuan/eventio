@@ -71,6 +71,19 @@ class SocialiteController extends Controller
 
                 // Dispatch Welcome Email for new users
                 Mail::to($user->email)->send(new WelcomeHostEmail($user));
+
+                app(\App\Services\AdminNotificationService::class)->notify(
+                    "New Host Signup: {$user->name}",
+                    'New User Registered (Google)',
+                    "{$user->name} just signed up with Google.",
+                    [
+                        'Name' => $user->name,
+                        'Email' => $user->email,
+                        'Method' => 'Google OAuth',
+                    ],
+                    route('admin.dashboard'),
+                    'View Admin Dashboard'
+                );
             } elseif (!$user->google_id) {
                 // Link Google ID if email already exists
                 $user->update(['google_id' => $googleUser['sub']]);

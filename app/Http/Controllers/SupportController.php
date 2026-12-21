@@ -57,8 +57,19 @@ class SupportController extends Controller
             'message' => $request->message
         ]);
 
-        // Optional: Notify host via email that a new ticket was created
-        // Mail::to($guest->event->user->email)->send(new ...);
+        try {
+            if ($guest->event && $guest->event->user && $guest->event->user->email) {
+                Mail::raw(
+                    "New support message from {$guest->name} ({$guest->email}) for '{$guest->event->title}'.\n\nSubject: {$request->subject}\n\nMessage:\n{$request->message}",
+                    function ($msg) use ($guest, $request) {
+                        $msg->to($guest->event->user->email)
+                            ->subject("New Guest Support Message: {$request->subject}");
+                    }
+                );
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Failed to notify host of guest support ticket: ' . $e->getMessage());
+        }
 
         return back()->with('success', 'Your message has been sent to the host.');
     }

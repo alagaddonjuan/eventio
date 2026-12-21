@@ -196,6 +196,21 @@ class FreelancerController extends Controller
             ]);
         }
 
+        app(\App\Services\AdminNotificationService::class)->notify(
+            "Freelancer Event Published: {$event->title}",
+            'New Freelancer Event Published',
+            Auth::user()->name . ' published an event via the Freelancer Room.',
+            [
+                'Event' => $event->title,
+                'Proof Code' => $proofCode,
+                'Submitted By' => Auth::user()->name . ' (' . Auth::user()->email . ')',
+                'Organizer Email' => $event->organizer_email ?: 'N/A',
+                'Ticket Mode' => ucfirst($validated['ticket_mode']),
+            ],
+            route('admin.freelancers.index'),
+            'Review Freelancer Submissions'
+        );
+
         return back()->with('success', "Event published! Proof Code: {$proofCode}");
     }
 

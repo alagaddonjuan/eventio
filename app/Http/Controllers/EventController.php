@@ -64,6 +64,21 @@ class EventController extends Controller
 
         \Illuminate\Support\Facades\Mail::to(Auth::user()->email)->send(new \App\Mail\EventCreatedEmail($event));
 
+        app(\App\Services\AdminNotificationService::class)->notify(
+            "New Event Created: {$event->title}",
+            'New Event Published',
+            Auth::user()->name . ' created a new event on Eventio.',
+            [
+                'Event' => $event->title,
+                'Host' => Auth::user()->name . ' (' . Auth::user()->email . ')',
+                'Category' => $event->category ?: 'Other',
+                'Date' => $event->event_date ? $event->event_date->format('M d, Y g:i A') : 'TBD',
+                'Venue' => $event->venue_name ?: 'TBD',
+            ],
+            route('admin.dashboard'),
+            'View Admin Dashboard'
+        );
+
         return redirect()->route('events.command-center', $event)->with('success', 'Event created successfully.');
     }
 

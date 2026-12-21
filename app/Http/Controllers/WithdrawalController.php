@@ -44,11 +44,24 @@ class WithdrawalController extends Controller
             'amount' => ['required', 'numeric', 'min:' . $minWithdrawal, 'max:' . $availableBalance],
         ]);
 
-        Withdrawal::create([
+        $withdrawal = Withdrawal::create([
             'user_id' => $user->id,
             'amount' => $request->amount,
             'status' => 'pending',
         ]);
+
+        app(\App\Services\AdminNotificationService::class)->notify(
+            'Withdrawal Request: ₦' . number_format((float) $withdrawal->amount, 2),
+            'New Withdrawal Request',
+            "{$user->name} submitted a withdrawal request.",
+            [
+                'User' => $user->name . ' (' . $user->email . ')',
+                'Amount' => '₦' . number_format((float) $withdrawal->amount, 2),
+                'Status' => 'Pending Review',
+            ],
+            route('admin.withdrawals.index'),
+            'Review Withdrawals'
+        );
 
         return back()->with('success', 'Withdrawal request submitted successfully.');
     }
