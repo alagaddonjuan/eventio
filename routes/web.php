@@ -168,3 +168,4 @@ Route::post('/api/events/{token}/gallery', [\App\Http\Controllers\EventMediaCont
 
 require __DIR__.'/auth.php';
 Route::get('/verify/{token}', [GuestController::class, 'verifyTicket'])->name('guest.verify');
+Route::post('/verify/{token}/check-in', [GuestController::class, 'hostCheckIn'])->middleware('auth')->name('guest.verify.checkin');

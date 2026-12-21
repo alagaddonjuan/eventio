@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Ticket Verification - {{ $guest->event->title ?? 'Event' }}</title>
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -69,11 +70,23 @@
             </div>
 
             @if($guest->check_in_status !== 'arrived')
-            <button id="check-in-btn" class="w-full text-white font-bold text-lg py-4 px-6 rounded-2xl transition-transform hover:scale-[1.02] active:scale-[0.98] shadow-lg flex items-center justify-center space-x-2" style="background-color: {{ $guest->event->theme_color ?? '#0ea5e9' }};">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span>Mark as Checked In</span>
-            </button>
-            <p id="check-in-status" class="text-sm font-bold text-green-600 mt-4 hidden"></p>
+                @if($canCheckIn)
+                    <button id="check-in-btn" class="w-full text-white font-bold text-lg py-4 px-6 rounded-2xl transition-transform hover:scale-[1.02] active:scale-[0.98] shadow-lg flex items-center justify-center space-x-2" style="background-color: {{ $guest->event->theme_color ?? '#0ea5e9' }};">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Mark as Checked In</span>
+                    </button>
+                    <p id="check-in-status" class="text-sm font-bold text-green-600 mt-4 hidden"></p>
+                @else
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm text-slate-600">
+                        <p class="font-semibold text-slate-800 mb-1">Host or Co-host Access Required</p>
+                        <p class="mb-3">Only the event host or a co-host can mark this guest as checked in.</p>
+                        @guest
+                            <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-xl text-white font-semibold text-sm shadow" style="background-color: {{ $guest->event->theme_color ?? '#0ea5e9' }};">
+                                Log in to Check In
+                            </a>
+                        @endguest
+                    </div>
+                @endif
             @endif
         </div>
     </main>
@@ -89,11 +102,13 @@
                 btn.innerHTML = '<span class="animate-pulse">Checking in...</span>';
                 
                 try {
-                    const res = await fetch(`/api/guest/{{ $guest->unique_token }}/check-in`, {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                    const res = await fetch(`{{ route('guest.verify.checkin', $guest->unique_token) }}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
-                            'Accept': 'application/json'
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken
                         }
                     });
                     

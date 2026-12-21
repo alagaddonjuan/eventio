@@ -249,7 +249,49 @@ class GuestController extends Controller
     public function verifyTicket($token)
     {
         $guest = Guest::with(['event', 'ticket'])->where('unique_token', $token)->firstOrFail();
-        return view('guest.verify', compact('guest'));
+        $canCheckIn = auth()->check() && $guest->event && $guest->event->canBeManagedBy(auth()->id());
+
+        if (!auth()->check()) {
+            session(['url.intended' => url()->current()]);
+        }
+
+        return view('guest.verify', compact('guest', 'canCheckIn'));
+    }
+
+    /**
+     * Host / co-host only: mark a guest as checked in from the QR verification page.
+     */
+    public function hostCheckIn(Request $request, $token)
+    {
+        $guest = Guest::with('event.user')->where('unique_token', $token)->firstOrFail();
+
+        if (!$guest->event || !$guest->event->canBeManagedBy($request->user()->id)) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Only the event host or co-host can check guests in.',
+            ], 403);
+        }
+
+        if ($guest->check_in_status === 'arrived') {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Guest is already checked in.',
+            ]);
+        }
+
+        $guest->update([
+            'check_in_status' => 'arrived',
+        ]);
+
+        if ($guest->event->user) {
+            \Illuminate\Support\Facades\Mail::to($guest->event->user->email)
+                ->send(new \App\Mail\HostGuestArrivedNotificationEmail($guest));
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Guest checked in successfully.',
+        ]);
     }
 
     /**
