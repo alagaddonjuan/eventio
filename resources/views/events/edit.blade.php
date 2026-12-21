@@ -32,13 +32,13 @@
                     
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Event Title</label>
-                        <input type="text" name="title" value="{{ old('title', $event->title) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
+                        <input type="text" name="title" value="{{ old('title', $event->title) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Category</label>
-                            <select name="category" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                            <select name="category" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white text-slate-900">
                                 <option value="">Select Category</option>
                                 @foreach(\App\Models\Event::CATEGORIES as $cat)
                                     <option value="{{ $cat }}" {{ old('category', $event->category) === $cat ? 'selected' : '' }}>{{ $cat }}</option>
@@ -47,7 +47,7 @@
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Currency</label>
-                            <select name="currency" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                            <select name="currency" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white text-slate-900">
                                 @foreach(\App\Models\Event::CURRENCIES as $code => $symbol)
                                     <option value="{{ $code }}" {{ old('currency', $event->currency ?? 'NGN') === $code ? 'selected' : '' }}>{{ $code }} ({{ $symbol }})</option>
                                 @endforeach
@@ -57,33 +57,33 @@
 
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Description (Optional)</label>
-                        <textarea name="description" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" placeholder="Describe your event...">{{ old('description', $event->description) }}</textarea>
+                        <textarea name="description" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" placeholder="Describe your event...">{{ old('description', $event->description) }}</textarea>
                     </div>
                     
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Venue Name</label>
-                        <input type="text" name="venue_name" value="{{ old('venue_name', $event->venue_name) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
+                        <input type="text" name="venue_name" value="{{ old('venue_name', $event->venue_name) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
                     </div>
                     
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Latitude</label>
-                            <input type="number" step="any" name="latitude" value="{{ old('latitude', $event->latitude) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
+                            <input type="number" step="any" name="latitude" value="{{ old('latitude', $event->latitude) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Longitude</label>
-                            <input type="number" step="any" name="longitude" value="{{ old('longitude', $event->longitude) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
+                            <input type="number" step="any" name="longitude" value="{{ old('longitude', $event->longitude) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
                         </div>
                     </div>
                     
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Date & Time</label>
-                            <input type="datetime-local" name="event_date" value="{{ old('event_date', \Carbon\Carbon::parse($event->event_date)->format('Y-m-d\TH:i')) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
+                            <input type="datetime-local" name="event_date" value="{{ old('event_date', \Carbon\Carbon::parse($event->event_date)->format('Y-m-d\TH:i')) }}" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition" required>
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Timezone</label>
-                            <select name="timezone" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white">
+                            <select name="timezone" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition bg-white text-slate-900">
                                 @foreach(timezone_identifiers_list() as $tz)
                                     <option value="{{ $tz }}" {{ old('timezone', $event->timezone ?? 'UTC') === $tz ? 'selected' : '' }}>{{ $tz }}</option>
                                 @endforeach
@@ -107,13 +107,13 @@
                                 <img src="{{ $event->bannerUrl() }}" alt="Event Banner" class="w-full h-32 object-cover rounded-xl border border-slate-200">
                             </div>
                         @endif
-                        <input type="file" name="banner_image" accept="image/*" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
+                        <input type="file" name="banner_image" accept="image/*" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">
                         <p class="text-xs text-slate-500 mt-1">Leave empty to keep current banner. Recommended size: 1200x400px (Max 5MB).</p>
                     </div>
                     
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Manual Directions (Optional)</label>
-                        <textarea name="manual_directions" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">{{ old('manual_directions', $event->manual_directions) }}</textarea>
+                        <textarea name="manual_directions" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition">{{ old('manual_directions', $event->manual_directions) }}</textarea>
                     </div>
                     
                     <div class="pt-4">

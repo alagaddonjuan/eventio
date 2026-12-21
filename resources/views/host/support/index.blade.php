@@ -66,7 +66,7 @@
                                         <form action="{{ route('support.reply', $ticket->id) }}" method="POST" class="flex flex-col sm:flex-row gap-3">
                                             @csrf
                                             <input type="hidden" name="host_reply" value="1">
-                                            <input type="text" name="message" required placeholder="Type your reply to {{ $ticket->guest->name }}..." class="flex-1 w-full rounded-xl border-slate-300 focus:border-brand-500 focus:ring-brand-500 text-sm">
+                                            <input type="text" name="message" required placeholder="Type your reply to {{ $ticket->guest->name }}..." class="flex-1 w-full rounded-xl border-slate-300 bg-white text-slate-900 focus:border-brand-500 focus:ring-brand-500 text-sm">
                                             <button type="submit" class="w-full sm:w-auto bg-brand-600 text-white px-6 py-3 rounded-xl font-bold text-sm hover:bg-brand-700 transition shadow-sm">Send Reply</button>
                                         </form>
                                     </div>

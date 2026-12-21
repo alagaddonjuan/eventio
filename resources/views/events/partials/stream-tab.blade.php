@@ -21,11 +21,11 @@
                             @csrf
                             <div class="mb-4">
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">YouTube Stream Key (Optional)</label>
-                                <input type="text" name="youtube_stream_key" class="w-full text-sm rounded border-slate-300" placeholder="xxxx-xxxx-xxxx-xxxx">
+                                <input type="text" name="youtube_stream_key" class="w-full text-sm rounded border-slate-300 bg-white text-slate-900" placeholder="xxxx-xxxx-xxxx-xxxx">
                             </div>
                             <div class="mb-4">
                                 <label class="block text-xs font-semibold text-slate-700 mb-1">Facebook Stream Key (Optional)</label>
-                                <input type="text" name="facebook_stream_key" class="w-full text-sm rounded border-slate-300" placeholder="xxxx-xxxx-xxxx-xxxx">
+                                <input type="text" name="facebook_stream_key" class="w-full text-sm rounded border-slate-300 bg-white text-slate-900" placeholder="xxxx-xxxx-xxxx-xxxx">
                             </div>
                             <button type="submit" class="w-full bg-brand-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-brand-700 transition">Start Mux Livestream</button>
                         </form>

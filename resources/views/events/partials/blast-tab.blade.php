@@ -8,11 +8,11 @@
                     @csrf
                     <div class="mb-4">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Subject Line</label>
-                        <input type="text" name="subject" required class="w-full text-sm rounded border-slate-300 focus:border-brand-500 focus:ring-brand-500" placeholder="e.g. Important Parking Update!">
+                        <input type="text" name="subject" required class="w-full text-sm rounded border-slate-300 bg-white text-slate-900 focus:border-brand-500 focus:ring-brand-500" placeholder="e.g. Important Parking Update!">
                     </div>
                     <div class="mb-4">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Message</label>
-                        <textarea name="message_body" required rows="4" class="w-full text-sm rounded border-slate-300 focus:border-brand-500 focus:ring-brand-500" placeholder="Type your announcement here..."></textarea>
+                        <textarea name="message_body" required rows="4" class="w-full text-sm rounded border-slate-300 bg-white text-slate-900 focus:border-brand-500 focus:ring-brand-500" placeholder="Type your announcement here..."></textarea>
                     </div>
                     <button type="submit" class="w-full bg-brand-600 text-white py-3 rounded-lg text-sm font-semibold hover:bg-brand-700 transition shadow-sm" onclick="return confirm('Send this email to ALL registered guests right now?')">Blast to All Guests</button>
                 </form>

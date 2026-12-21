@@ -61,11 +61,11 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Question Text</label>
-                            <input type="text" name="questions[{{ $index }}][text]" value="{{ $question->question_text }}" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm">
+                            <input type="text" name="questions[{{ $index }}][text]" value="{{ $question->question_text }}" required class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Question Type</label>
-                            <select name="questions[{{ $index }}][type]" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" onchange="toggleOptions(this, {{ $index }})">
+                            <select name="questions[{{ $index }}][type]" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 text-sm" onchange="toggleOptions(this, {{ $index }})">
                                 <option value="text" {{ $question->question_type === 'text' ? 'selected' : '' }}>Text Input</option>
                                 <option value="select" {{ $question->question_type === 'select' ? 'selected' : '' }}>Dropdown (Select)</option>
                             </select>
@@ -74,7 +74,7 @@
                     
                     <div class="options-container mb-3" style="display: {{ $question->question_type === 'select' ? 'block' : 'none' }}">
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Dropdown Options (comma separated)</label>
-                        <input type="text" name="questions[{{ $index }}][options]" value="{{ $question->options ? implode(', ', $question->options) : '' }}" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" placeholder="e.g. Small, Medium, Large">
+                        <input type="text" name="questions[{{ $index }}][options]" value="{{ $question->options ? implode(', ', $question->options) : '' }}" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 text-sm" placeholder="e.g. Small, Medium, Large">
                     </div>
                     
                     <div>
@@ -114,11 +114,11 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Question Text</label>
-                    <input type="text" name="questions[${questionIndex}][text]" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" placeholder="e.g. Dietary Restrictions">
+                    <input type="text" name="questions[${questionIndex}][text]" required class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 text-sm" placeholder="e.g. Dietary Restrictions">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Question Type</label>
-                    <select name="questions[${questionIndex}][type]" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" onchange="toggleOptions(this, ${questionIndex})">
+                    <select name="questions[${questionIndex}][type]" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 text-sm" onchange="toggleOptions(this, ${questionIndex})">
                         <option value="text">Text Input</option>
                         <option value="select">Dropdown (Select)</option>
                     </select>
@@ -127,7 +127,7 @@
             
             <div class="options-container mb-3" style="display: none;">
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Dropdown Options (comma separated)</label>
-                <input type="text" name="questions[${questionIndex}][options]" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" placeholder="e.g. Small, Medium, Large">
+                <input type="text" name="questions[${questionIndex}][options]" class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 text-sm" placeholder="e.g. Small, Medium, Large">
             </div>
             
             <div>

@@ -7,26 +7,26 @@
                     <div class="grid grid-cols-2 gap-4 mb-4">
                         <div class="col-span-2">
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Promo Code</label>
-                            <input type="text" name="code" required class="w-full text-sm rounded border-slate-300 uppercase" placeholder="e.g. EARLYBIRD20">
+                            <input type="text" name="code" required class="w-full text-sm rounded border-slate-300 bg-white text-slate-900 uppercase" placeholder="e.g. EARLYBIRD20">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Type</label>
-                            <select name="discount_type" required class="w-full text-sm rounded border-slate-300">
+                            <select name="discount_type" required class="w-full text-sm rounded border-slate-300 bg-white text-slate-900">
                                 <option value="percentage">Percentage (%)</option>
                                 <option value="fixed">Fixed Amount</option>
                             </select>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Amount</label>
-                            <input type="number" step="0.01" min="0.01" name="discount_amount" required class="w-full text-sm rounded border-slate-300" placeholder="e.g. 20">
+                            <input type="number" step="0.01" min="0.01" name="discount_amount" required class="w-full text-sm rounded border-slate-300 bg-white text-slate-900" placeholder="e.g. 20">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Usage Limit</label>
-                            <input type="number" min="1" name="usage_limit" class="w-full text-sm rounded border-slate-300" placeholder="Optional">
+                            <input type="number" min="1" name="usage_limit" class="w-full text-sm rounded border-slate-300 bg-white text-slate-900" placeholder="Optional">
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Expiry Date</label>
-                            <input type="date" name="expires_at" class="w-full text-sm rounded border-slate-300">
+                            <input type="date" name="expires_at" class="w-full text-sm rounded border-slate-300 bg-white text-slate-900">
                         </div>
                     </div>
                     <button type="submit" class="w-full bg-brand-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-brand-700 transition shadow-sm">Create Promo Code</button>

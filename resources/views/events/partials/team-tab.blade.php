@@ -18,9 +18,9 @@
         
         <form action="{{ route('events.team.invite', $event) }}" method="POST" class="flex gap-4">
             @csrf
-            <input type="email" name="email" placeholder="Co-host's email address" required class="flex-1 px-4 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+            <input type="email" name="email" placeholder="Co-host's email address" required class="flex-1 px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
             
-            <select name="role" class="px-4 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
+            <select name="role" class="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-brand-500 outline-none">
                 <option value="co-host">Co-Host</option>
                 <option value="manager">Manager</option>
             </select>
