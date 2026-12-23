@@ -16,12 +16,20 @@ class SocialiteController extends Controller
 {
     public function redirectToGoogle()
     {
+        if (!config('services.google.client_id') || !config('services.google.client_secret')) {
+            return redirect()->route('login')->with('error', 'Google sign-in is not configured.');
+        }
+
+        $state = Str::random(40);
+        session(['google_oauth_state' => $state]);
+
         $query = http_build_query([
             'client_id' => config('services.google.client_id'),
             'redirect_uri' => config('services.google.redirect'),
             'response_type' => 'code',
             'scope' => 'openid profile email',
-            'prompt' => 'select_account'
+            'state' => $state,
+            'prompt' => 'select_account',
         ]);
 
         return redirect('https://accounts.google.com/o/oauth2/v2/auth?' . $query);
@@ -30,8 +38,14 @@ class SocialiteController extends Controller
     public function handleGoogleCallback(Request $request)
     {
         try {
-            if (!$request->has('code')) {
+            if ($request->filled('error') || !$request->has('code')) {
                 return redirect()->route('login')->with('error', 'Google authentication was cancelled.');
+            }
+
+            $expectedState = session()->pull('google_oauth_state');
+            $actualState = (string) $request->input('state', '');
+            if (!$expectedState || !$actualState || !hash_equals($expectedState, $actualState)) {
+                return redirect()->route('login')->with('error', 'Invalid OAuth state. Please try signing in again.');
             }
 
             // 1. Exchange code for access token
@@ -58,16 +72,21 @@ class SocialiteController extends Controller
 
             $googleUser = $userResponse->json();
 
+            if (empty($googleUser['email']) || empty($googleUser['email_verified'])) {
+                return redirect()->route('login')->with('error', 'Your Google account email must be verified to sign in.');
+            }
+
             // 3. Find or Create User
             $user = User::where('google_id', $googleUser['sub'])->orWhere('email', $googleUser['email'])->first();
 
             if (!$user) {
                 $user = User::create([
-                    'name' => $googleUser['name'],
+                    'name' => $googleUser['name'] ?? $googleUser['email'],
                     'email' => $googleUser['email'],
                     'google_id' => $googleUser['sub'],
                     'password' => Hash::make(Str::random(24)),
                 ]);
+                $user->forceFill(['email_verified_at' => now()])->save();
 
                 // Dispatch Welcome Email for new users
                 Mail::to($user->email)->send(new WelcomeHostEmail($user));
@@ -84,9 +103,17 @@ class SocialiteController extends Controller
                     route('admin.dashboard'),
                     'View Admin Dashboard'
                 );
-            } elseif (!$user->google_id) {
-                // Link Google ID if email already exists
-                $user->update(['google_id' => $googleUser['sub']]);
+            } else {
+                $updates = [];
+                if (!$user->google_id) {
+                    $updates['google_id'] = $googleUser['sub'];
+                }
+                if (!$user->email_verified_at) {
+                    $updates['email_verified_at'] = now();
+                }
+                if (!empty($updates)) {
+                    $user->forceFill($updates)->save();
+                }
             }
 
             Auth::login($user);
