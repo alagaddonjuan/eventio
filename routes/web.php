@@ -42,8 +42,8 @@ Route::get('/auth/google/callback', [\App\Http\Controllers\Auth\SocialiteControl
 // Node.js authentication endpoint (needs CSRF exception)
 Route::post('/api/realtime/verify', [RealtimeAuthController::class, 'verify']);
 
-// Host dashboard routes (requires login)
-Route::middleware('auth')->group(function () {
+// Host dashboard routes (requires login and verified email)
+Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/events', [EventController::class, 'store'])->name('events.store');
     Route::get('/events/{event}/edit', [EventController::class, 'edit'])->name('events.edit');
     Route::put('/events/{event}', [EventController::class, 'update'])->name('events.update');
