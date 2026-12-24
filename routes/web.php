@@ -9,13 +9,18 @@ use App\Http\Controllers\ProfileController;
 Route::get('/discover', [\App\Http\Controllers\EventDiscoveryController::class, 'index'])->name('discovery.index');
 
 Route::get('/', function () {
-    $upcomingEvents = \App\Models\Event::with('tickets')
+    $upcomingEvents = \App\Models\Event::with(['tickets', 'guests'])
+        ->where('is_suspended', false)
+        ->where('tracking_access_token', 'not like', 'stg-%')
         ->where('event_date', '>=', now())
         ->orderBy('event_date', 'asc')
         ->take(6) // Show top 6 upcoming events
         ->get();
-        
-    return view('welcome', compact('upcomingEvents'));
+
+    $platformFeeSetting = \App\Models\Setting::where('key', 'platform_fee_percent')->first();
+    $platformFeePercent = $platformFeeSetting ? (float) $platformFeeSetting->value : 5.0;
+
+    return view('welcome', compact('upcomingEvents', 'platformFeePercent'));
 })->name('home');
 
 Route::get('/dashboard', [EventController::class, 'dashboard'])

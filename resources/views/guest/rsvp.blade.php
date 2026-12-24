@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>RSVP - {{ $event->title }}</title>
+    <title>{{ $hasPaidTickets ? 'Tickets' : 'RSVP' }} - {{ $event->title }}</title>
     
     <!-- Standard SEO Meta Tags -->
-    <meta name="description" content="You've been invited to {{ $event->title }}. RSVP now and view event details.">
+    <meta name="description" content="{{ $hasPaidTickets ? 'Get tickets for ' . $event->title : 'You\'ve been invited to ' . $event->title . '. RSVP now and view event details.' }}">
     <meta name="keywords" content="rsvp, event invitation, {{ $event->title }}, attend">
     <meta name="author" content="{{ config('app.name', 'Laravel') }}">
 
@@ -41,7 +41,9 @@
             }
         }
     </script>
+    @if(!$hasPaidTickets && config('services.recaptcha.site_key'))
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    @endif
     <style>
         .btn-theme {
             background-color: var(--theme-color, {{ $event->theme_color ?? "#0ea5e9" }});
@@ -53,8 +55,14 @@
     
     <div class="bg-white/95 backdrop-blur-xl rounded-[2rem] shadow-[0_20px_60px_rgba(0,0,0,0.1)] p-8 w-full max-w-md mx-auto relative overflow-hidden border border-white">
         <div class="absolute top-0 left-0 w-full h-2.5" style="background-color: {{ $event->theme_color ?? '#0ea5e9' }}"></div>
-        
-        <div class="text-center mb-8 mt-4">
+
+        @if($event->banner_image)
+        <div class="-mx-8 -mt-8 mb-6 h-44 overflow-hidden bg-slate-100">
+            <img src="{{ $event->bannerUrl() }}" alt="{{ $event->title }}" class="w-full h-full object-cover">
+        </div>
+        @endif
+
+        <div class="text-center mb-8 {{ $event->banner_image ? '' : 'mt-4' }}">
             <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 mb-2">{{ $event->title }}</h1>
             <div class="flex items-center justify-center text-slate-500 font-medium text-sm mb-1">
                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.242-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
@@ -138,24 +146,28 @@
                 <form action="{{ route('guest.store', $event->tracking_access_token, false) }}" method="POST">
                     @csrf
                     <div class="mb-5">
-                        <label for="quantity" class="block text-sm font-semibold text-slate-700 mb-2">How many people are attending?</label>
+                        <label for="quantity" class="block text-sm font-semibold text-slate-700 mb-2">{{ $hasPaidTickets ? 'Number of Tickets' : 'How many people are attending?' }}</label>
                         <select id="quantity" name="quantity" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-theme/50 focus:border-theme transition-colors text-slate-900 bg-slate-50">
                             @for($i = 1; $i <= 10; $i++)
-                                <option value="{{ $i }}">{{ $i }} {{ $i == 1 ? 'Person' : 'People' }}</option>
+                                <option value="{{ $i }}">{{ $i }} {{ $hasPaidTickets ? ($i == 1 ? 'Ticket' : 'Tickets') : ($i == 1 ? 'Person' : 'People') }}</option>
                             @endfor
                         </select>
                     </div>
 
                     <div id="guests-container">
                         <div class="guest-entry mb-5 p-4 border border-slate-100 rounded-xl bg-white shadow-sm">
-                            <h3 class="font-bold text-sm text-slate-800 mb-3 guest-title">Guest 1 (Primary Contact)</h3>
+                            <h3 class="font-bold text-sm text-slate-800 mb-3 guest-title">{{ $hasPaidTickets ? 'Ticket Holder 1 (Primary Contact)' : 'Guest 1 (Primary Contact)' }}</h3>
                             <div class="mb-3">
-                                <label class="block text-sm font-semibold text-slate-700 mb-1">Name</label>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Full Name</label>
                                 <input type="text" name="names[]" value="{{ old('names.0') }}" required class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-theme/50 focus:border-theme transition-colors text-slate-900 bg-slate-50" placeholder="e.g. John Doe">
                             </div>
-                            <div>
+                            <div class="mb-3">
                                 <label class="block text-sm font-semibold text-slate-700 mb-1">Email Address</label>
                                 <input type="email" name="emails[]" value="{{ old('emails.0') }}" required class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-theme/50 focus:border-theme transition-colors text-slate-900 bg-slate-50" placeholder="john@example.com">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">WhatsApp / Phone Number {{ $hasPaidTickets ? '*' : '(Optional)' }}</label>
+                                <input type="tel" name="phones[]" value="{{ old('phones.0') }}" {{ $hasPaidTickets ? 'required' : '' }} class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-theme/50 focus:border-theme transition-colors text-slate-900 bg-slate-50" placeholder="e.g. +234 801 234 5678">
                             </div>
                             
                             @if($customQuestions && $customQuestions->count() > 0)
@@ -180,6 +192,9 @@
                         </div>
                     </div>
 
+                    @if($hasPaidTickets)
+                        <input type="hidden" name="rsvp_status" value="attending">
+                    @else
                     <div class="mb-8">
                         <label class="block text-sm font-semibold text-slate-700 mb-2">Are you attending?</label>
                         <div class="flex gap-4">
@@ -197,17 +212,18 @@
                             </label>
                         </div>
                     </div>
+                    @endif
 
                     @if($event->tickets->count() > 0)
                     <div class="mb-8" id="ticketSelectionContainer">
                         <label class="block text-sm font-semibold text-slate-700 mb-2">Select a Ticket</label>
                         <div class="space-y-3">
-                            @foreach($event->tickets as $ticket)
+                            @foreach($event->tickets as $idx => $ticket)
                             <label class="flex items-center p-4 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-50 transition peer-checked:border-theme peer-checked:bg-theme/5">
-                                <input type="radio" name="ticket_id" value="{{ $ticket->id }}" class="mr-3 h-4 w-4 text-theme focus:ring-theme" required>
+                                <input type="radio" name="ticket_id" value="{{ $ticket->id }}" data-price="{{ (float) $ticket->price }}" class="mr-3 h-4 w-4 text-theme focus:ring-theme" {{ ($hasPaidTickets && $idx === 0) ? 'checked' : '' }} required>
                                 <div class="flex-1 flex justify-between items-center">
                                     <span class="font-bold text-slate-800">{{ $ticket->name }}</span>
-                                    <span class="font-semibold text-sm {{ $ticket->type === 'free' ? 'text-green-600' : 'text-slate-600' }}">
+                                    <span class="font-semibold text-sm {{ $ticket->type === 'free' ? 'text-green-600' : 'text-slate-800' }}">
                                         @if($ticket->type === 'free')
                                             Free
                                         @else
@@ -221,14 +237,14 @@
                     </div>
                     @endif
 
+                    @if(!$hasPaidTickets && config('services.recaptcha.site_key'))
                     <div class="mb-8">
-                        @if(config('services.recaptcha.site_key'))
-                            <div class="g-recaptcha flex justify-center" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
-                        @endif
+                        <div class="g-recaptcha flex justify-center" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
                     </div>
+                    @endif
 
-                    <button type="submit" class="w-full text-white font-bold text-lg py-4 px-6 rounded-2xl btn-theme transition-transform hover:scale-[1.02] active:scale-[0.98]">
-                        Send RSVP
+                    <button type="submit" id="checkout-submit-btn" class="w-full text-white font-bold text-lg py-4 px-6 rounded-2xl btn-theme transition-transform hover:scale-[1.02] active:scale-[0.98]">
+                        {{ $hasPaidTickets ? 'Buy Ticket' : 'Send RSVP' }}
                     </button>
                 </form>
             @endif
@@ -309,9 +325,13 @@
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Name</label>
                             <input type="text" name="names[]" required class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-theme/50 focus:border-theme transition-colors text-slate-900 bg-slate-50" placeholder="e.g. Guest ${i}">
                         </div>
-                        <div>
+                        <div class="mb-3">
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Email Address</label>
                             <input type="email" name="emails[]" required class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-theme/50 focus:border-theme transition-colors text-slate-900 bg-slate-50" placeholder="guest${i}@example.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1">WhatsApp / Phone Number (Optional)</label>
+                            <input type="tel" name="phones[]" class="w-full px-4 py-2.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-theme/50 focus:border-theme transition-colors text-slate-900 bg-slate-50" placeholder="e.g. +234 801 234 5678">
                         </div>
                         ${questionsHtml}
                     </div>`;
@@ -323,7 +343,36 @@
                     container.lastElementChild.remove();
                 }
             }
+            updateCheckoutButton();
         });
+
+        const isPaidEvent = @json($hasPaidTickets ?? false);
+        const currencySymbol = @json($event->currencySymbol());
+
+        function updateCheckoutButton() {
+            const btn = document.getElementById('checkout-submit-btn');
+            if (!btn || !isPaidEvent) return;
+
+            const selectedTicket = document.querySelector('input[name="ticket_id"]:checked');
+            const qty = parseInt(document.getElementById('quantity')?.value || '1', 10);
+            if (!selectedTicket) {
+                btn.textContent = 'Buy Ticket';
+                return;
+            }
+
+            const price = parseFloat(selectedTicket.dataset.price || '0');
+            if (price > 0) {
+                const total = (price * qty).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                btn.textContent = `Pay ${currencySymbol}${total}`;
+            } else {
+                btn.textContent = 'Get Free Ticket';
+            }
+        }
+
+        document.querySelectorAll('input[name="ticket_id"]').forEach((radio) => {
+            radio.addEventListener('change', updateCheckoutButton);
+        });
+        updateCheckoutButton();
     </script>
     
     @if($event->affiliateProgram && $event->affiliateProgram->is_active)

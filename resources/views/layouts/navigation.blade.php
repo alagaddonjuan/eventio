@@ -5,13 +5,14 @@
             <div class="flex items-center">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}" class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 tracking-tighter">
+                    <a href="{{ auth()->check() ? route('dashboard') : route('home') }}" class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400 tracking-tighter">
                         EVENTIO
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
+                    @auth
                     <a href="{{ route('dashboard') }}" class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-150 {{ request()->routeIs('dashboard') ? 'border-indigo-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-600' }}">
                         {{ __('Dashboard') }}
                     </a>
@@ -19,12 +20,14 @@
                     <a href="{{ route('withdrawals.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-150 {{ request()->routeIs('withdrawals.index') ? 'border-indigo-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-600' }}">
                         {{ __('Earnings & Payouts') }}
                     </a>
+                    @endauth
 
                     <a href="{{ route('discovery.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-150 {{ request()->routeIs('discovery.*') ? 'border-amber-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-600' }}">
                         <svg class="w-4 h-4 mr-1.5 {{ request()->routeIs('discovery.*') ? 'text-amber-400' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         {{ __('Explore') }}
                     </a>
 
+                    @auth
                     <a href="{{ route('marketplace.index') }}" class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-150 {{ request()->routeIs('marketplace.*') ? 'border-fuchsia-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-600' }}">
                         <svg class="w-4 h-4 mr-1.5 {{ request()->routeIs('marketplace.*') ? 'text-fuchsia-400' : 'text-slate-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                         {{ __('Marketplace') }}
@@ -40,11 +43,12 @@
                         {{ __('Freelancer Room') }}
                     </a>
 
-                    @if(auth()->check() && auth()->user()->is_admin)
+                    @if(auth()->user()->is_admin)
                     <a href="{{ route('admin.dashboard') }}" class="inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium transition-colors duration-150 {{ request()->routeIs('admin.*') ? 'border-indigo-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-600' }}">
                         {{ __('Admin Dashboard') }}
                     </a>
                     @endif
+                    @endauth
                 </div>
             </div>
 
@@ -106,15 +110,18 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-slate-900 border-b border-white/10">
         <div class="pt-2 pb-3 space-y-1">
+            @auth
             <a href="{{ route('dashboard') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('dashboard') ? 'border-indigo-400 text-indigo-300 bg-indigo-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">
                 {{ __('Dashboard') }}
             </a>
             <a href="{{ route('withdrawals.index') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('withdrawals.index') ? 'border-indigo-400 text-indigo-300 bg-indigo-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">
                 {{ __('Earnings & Payouts') }}
             </a>
+            @endauth
             <a href="{{ route('discovery.index') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('discovery.*') ? 'border-amber-400 text-amber-300 bg-amber-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">
                 {{ __('Explore Events') }}
             </a>
+            @auth
             <a href="{{ route('marketplace.index') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('marketplace.*') ? 'border-fuchsia-400 text-fuchsia-300 bg-fuchsia-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">
                 {{ __('Marketplace') }}
             </a>
@@ -124,11 +131,12 @@
             <a href="{{ route('freelancer.index') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('freelancer.*') ? 'border-cyan-400 text-cyan-300 bg-cyan-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">
                 {{ __('Freelancer Room') }}
             </a>
-            @if(auth()->check() && auth()->user()->is_admin)
+            @if(auth()->user()->is_admin)
             <a href="{{ route('admin.dashboard') }}" class="block ps-3 pe-4 py-2 border-l-4 text-base font-medium transition-colors duration-150 {{ request()->routeIs('admin.*') ? 'border-indigo-400 text-indigo-300 bg-indigo-500/10' : 'border-transparent text-slate-400 hover:text-slate-200 hover:bg-white/5 hover:border-slate-600' }}">
                 {{ __('Admin Dashboard') }}
             </a>
             @endif
+            @endauth
         </div>
 
         @auth

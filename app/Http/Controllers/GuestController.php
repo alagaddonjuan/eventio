@@ -45,8 +45,9 @@ class GuestController extends Controller
         
         // Pass custom questions if any
         $customQuestions = $event->customQuestions;
+        $hasPaidTickets = $event->tickets->contains(fn ($t) => (float) $t->price > 0);
         
-        return view('guest.rsvp', compact('event', 'isSoldOut', 'customQuestions'));
+        return view('guest.rsvp', compact('event', 'isSoldOut', 'customQuestions', 'hasPaidTickets'));
     }
 
     /**
@@ -60,18 +61,24 @@ class GuestController extends Controller
             abort(404, 'This event is currently unavailable.');
         }
 
+        $hasPaidTickets = $event->tickets()->where('price', '>', 0)->exists();
+
         $rules = [
             'quantity' => 'required|integer|min:1|max:10',
             'names' => 'required|array|min:1',
             'names.*' => 'required|string|max:255',
             'emails' => 'required|array|min:1',
             'emails.*' => 'required|email|max:255',
+            'phones' => 'nullable|array',
+            'phones.*' => 'nullable|string|max:30',
             'rsvp_status' => 'required|in:attending,declined',
             'answers' => 'nullable|array',
             'answers.*' => 'nullable|array',
         ];
 
-        if (config('services.recaptcha.site_key')) {
+        if ($hasPaidTickets && $request->input('rsvp_status') === 'attending') {
+            $rules['phones.0'] = 'required|string|max:30';
+        } elseif (config('services.recaptcha.site_key')) {
             $rules['g-recaptcha-response'] = ['required', new \App\Rules\Recaptcha()];
         }
 
@@ -127,6 +134,7 @@ class GuestController extends Controller
             $guest = $event->guests()->create([
                 'name' => $validated['names'][$i],
                 'email' => $validated['emails'][$i],
+                'phone' => $validated['phones'][$i] ?? null,
                 'rsvp_status' => $validated['rsvp_status'],
                 'unique_token' => $uniqueToken,
                 'check_in_status' => 'pending',

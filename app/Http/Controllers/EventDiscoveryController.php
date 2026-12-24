@@ -12,6 +12,7 @@ class EventDiscoveryController extends Controller
     {
         $query = Event::with(['affiliateProgram', 'tickets'])
             ->where('is_suspended', false)
+            ->where('tracking_access_token', 'not like', 'stg-%')
             ->where('event_date', '>=', Carbon::now())
             ->orderByDesc('is_featured')
             ->orderBy('event_date', 'asc');

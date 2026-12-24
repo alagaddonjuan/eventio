@@ -1,11 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <h2 class="font-semibold text-xl text-white leading-tight">
             {{ __('Explore Events') }}
         </h2>
     </x-slot>
 
-    <div class="py-12">
+    <div class="py-12 px-4 sm:px-0">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
             <!-- Search Bar -->
@@ -14,10 +14,10 @@
                     @if(request('category'))
                         <input type="hidden" name="category" value="{{ request('category') }}">
                     @endif
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                         <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                     </div>
-                    <input type="text" name="search" value="{{ request('search') }}" class="block w-full pl-10 pr-3 py-4 border border-gray-300 rounded-full leading-5 bg-white text-slate-900 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg shadow-sm transition-shadow hover:shadow-md" placeholder="Search for events by title, category, or location...">
+                    <input type="text" name="search" value="{{ request('search') }}" style="padding-left: 2.75rem; padding-right: 6.5rem;" class="block w-full pl-11 pr-28 py-4 border border-gray-300 rounded-full leading-5 bg-white text-slate-900 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-lg shadow-sm transition-shadow hover:shadow-md" placeholder="Search for events by title, category, or location...">
                     <div class="absolute inset-y-0 right-0 pr-2 flex items-center">
                         <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-full shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                             Search
@@ -83,9 +83,18 @@
                                     </div>
                                 @endif
                                 
-                                <div class="mt-auto space-y-2">
-                                    <a href="{{ route('guest.rsvp', $event->tracking_access_token) }}" class="block w-full text-center bg-gray-50 hover:bg-gray-100 text-gray-900 font-semibold py-2.5 px-4 rounded-xl transition-colors border border-gray-200">
-                                        View Details
+                                <div class="mt-auto space-y-2 pt-3 border-t border-gray-100">
+                                    <div class="flex items-center justify-between text-sm font-bold text-gray-900 mb-2">
+                                        @if($event->tickets && $event->tickets->count() > 0)
+                                            @php $minPrice = (float) $event->tickets->min('price'); @endphp
+                                            <span>{{ $minPrice > 0 ? 'From ' . $event->currencySymbol() . number_format($minPrice, 2) : 'Free Entry' }}</span>
+                                        @else
+                                            <span>Free Entry</span>
+                                        @endif
+                                        <span class="text-xs font-medium text-indigo-600">Instant QR Pass</span>
+                                    </div>
+                                    <a href="{{ route('guest.rsvp', $event->tracking_access_token) }}" class="block w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl transition-colors shadow-sm">
+                                        {{ ($event->tickets && $event->tickets->max('price') > 0) ? 'Get Tickets' : 'RSVP Free' }}
                                     </a>
                                     @if($event->affiliateProgram && $event->affiliateProgram->is_active && auth()->check())
                                         <form action="{{ route('promoter.join', $event) }}" method="POST">

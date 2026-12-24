@@ -14,6 +14,7 @@ class Guest extends Model
         'ticket_id',
         'name',
         'email',
+        'phone',
         'rsvp_status',
         'unique_token',
         'check_in_status',

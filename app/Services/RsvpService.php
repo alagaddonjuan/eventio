@@ -72,6 +72,7 @@ class RsvpService
                 $guest = $event->guests()->create([
                     'name' => $pendingRsvp['names'][$i],
                     'email' => $pendingRsvp['emails'][$i],
+                    'phone' => $pendingRsvp['phones'][$i] ?? null,
                     'rsvp_status' => $pendingRsvp['rsvp_status'],
                     'unique_token' => $uniqueToken,
                     'check_in_status' => 'pending',
