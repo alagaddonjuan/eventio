@@ -46,8 +46,9 @@ class GuestController extends Controller
         // Pass custom questions if any
         $customQuestions = $event->customQuestions;
         $hasPaidTickets = $event->tickets->contains(fn ($t) => (float) $t->price > 0);
+        $isPastEvent = $event->event_date && $event->event_date->isPast();
         
-        return view('guest.rsvp', compact('event', 'isSoldOut', 'customQuestions', 'hasPaidTickets'));
+        return view('guest.rsvp', compact('event', 'isSoldOut', 'customQuestions', 'hasPaidTickets', 'isPastEvent'));
     }
 
     /**
@@ -59,6 +60,10 @@ class GuestController extends Controller
         
         if ($event->is_suspended) {
             abort(404, 'This event is currently unavailable.');
+        }
+
+        if ($event->event_date && $event->event_date->isPast()) {
+            return back()->withErrors(['event' => 'This event has already ended. Ticket sales and RSVPs are closed.']);
         }
 
         $hasPaidTickets = $event->tickets()->where('price', '>', 0)->exists();

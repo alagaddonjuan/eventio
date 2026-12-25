@@ -24,30 +24,26 @@
     <meta name="twitter:description" content="You've been invited to {{ $event->title }}. RSVP now and view event details.">
     <meta name="twitter:image" content="{{ asset('images/og-image.jpg') }}">
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Outfit', 'sans-serif'],
-                    },
-                    colors: {
-                        theme: '{{ $event->theme_color ?? "#0ea5e9" }}'
-                    }
-                }
-            }
-        }
-    </script>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     @if(!$hasPaidTickets && config('services.recaptcha.site_key'))
     <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     @endif
     <style>
+        :root {
+            --theme-color: {{ $event->theme_color ?? '#0ea5e9' }};
+        }
         .btn-theme {
-            background-color: var(--theme-color, {{ $event->theme_color ?? "#0ea5e9" }});
-            box-shadow: 0 10px 25px -5px var(--theme-color, {{ $event->theme_color ?? "#0ea5e9" }}80);
+            background-color: var(--theme-color);
+            box-shadow: 0 10px 25px -5px {{ $event->theme_color ?? '#0ea5e9' }}80;
+        }
+        .text-theme { color: var(--theme-color); }
+        .border-theme { border-color: var(--theme-color); }
+        .peer:checked ~ .peer-checked-theme {
+            border-color: var(--theme-color);
+            background-color: {{ $event->theme_color ?? '#0ea5e9' }}18;
+            color: var(--theme-color);
         }
     </style>
 </head>
@@ -111,7 +107,15 @@
                 </div>
             @endif
 
-            @if($isSoldOut)
+            @if($isPastEvent ?? false)
+                <div class="text-center py-8">
+                    <div class="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-2">Event Ended</h2>
+                    <p class="text-slate-500">This event has already taken place. Ticket sales and RSVPs are now closed.</p>
+                </div>
+            @elseif($isSoldOut)
                 @if($event->allow_waitlist)
                     <div class="text-center mb-6">
                         <span class="inline-block bg-orange-100 text-orange-700 font-bold px-3 py-1 rounded-full text-sm mb-3">Sold Out</span>
@@ -200,7 +204,7 @@
                         <div class="flex gap-4">
                             <label class="flex-1 cursor-pointer">
                                 <input type="radio" name="rsvp_status" value="attending" class="peer sr-only" required>
-                                <div class="text-center py-3 px-4 rounded-xl border border-slate-200 peer-checked:border-theme peer-checked:bg-theme/10 peer-checked:text-theme font-semibold transition-all">
+                                <div class="text-center py-3 px-4 rounded-xl border border-slate-200 peer-checked-theme font-semibold transition-all">
                                     Yes, I'll be there
                                 </div>
                             </label>
