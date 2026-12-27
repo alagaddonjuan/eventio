@@ -4,8 +4,8 @@
     <x-slot name="head">
         <script type="application/ld+json">
         {
-            "@context": "https://schema.org",
-            "@type": "CollectionPage",
+            "@@context": "https://schema.org",
+            "@@type": "CollectionPage",
             "name": "Explore Upcoming Events & Tickets — Eventio",
             "url": "{{ url()->current() }}",
             "description": "Discover and book tickets for upcoming events on Eventio."

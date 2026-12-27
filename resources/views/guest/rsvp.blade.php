@@ -7,8 +7,8 @@
     <link rel="canonical" href="{{ url()->current() }}">
     <script type="application/ld+json">
     {
-        "@context": "https://schema.org",
-        "@type": "Event",
+        "@@context": "https://schema.org",
+        "@@type": "Event",
         "name": {{ json_encode($event->title) }},
         "startDate": {{ json_encode($event->zonedEventDate()?->toIso8601String()) }},
         "eventStatus": "https://schema.org/EventScheduled",
