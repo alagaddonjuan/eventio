@@ -5,10 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Laravel') }}</title>
+        <title>{{ $title ?? config('app.name', 'Eventio') }}</title>
+        <link rel="canonical" href="{{ url()->current() }}">
 
         <!-- Standard SEO Meta Tags -->
-        <meta name="description" content="Manage and track your events like a pro. Set up events, invite guests, and track RSVPs in real-time.">
+        <meta name="description" content="{{ $metaDescription ?? 'Manage and track your events like a pro. Set up events, sell tickets, and scan QR passes in real-time.' }}">
+        {{ $head ?? '' }}
         <meta name="keywords" content="events, event management, rsvp, real-time tracking, host">
         <meta name="author" content="{{ config('app.name', 'Laravel') }}">
 

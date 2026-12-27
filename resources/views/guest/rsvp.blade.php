@@ -4,6 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>{{ $hasPaidTickets ? 'Tickets' : 'RSVP' }} - {{ $event->title }}</title>
+    <link rel="canonical" href="{{ url()->current() }}">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Event",
+        "name": {{ json_encode($event->title) }},
+        "startDate": {{ json_encode($event->zonedEventDate()?->toIso8601String()) }},
+        "eventStatus": "https://schema.org/EventScheduled",
+        "location": {
+            "@type": "Place",
+            "name": {{ json_encode($event->venue_name) }}
+        },
+        "url": "{{ url()->current() }}"
+    }
+    </script>
     
     <!-- Standard SEO Meta Tags -->
     <meta name="description" content="{{ $hasPaidTickets ? 'Get tickets for ' . $event->title : 'You\'ve been invited to ' . $event->title . '. RSVP now and view event details.' }}">

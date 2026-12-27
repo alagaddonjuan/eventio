@@ -6,6 +6,7 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Laravel') }}</title>
+        <link rel="canonical" href="{{ url()->current() }}">
 
         <!-- Standard SEO Meta Tags -->
         <meta name="description" content="Join the best platform to manage and track your events. Log in or sign up to get started with seamless RSVP tracking.">

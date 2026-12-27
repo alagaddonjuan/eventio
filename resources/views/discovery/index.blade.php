@@ -1,8 +1,21 @@
 <x-app-layout>
+    <x-slot name="title">Explore Upcoming Events &amp; Tickets — Eventio</x-slot>
+    <x-slot name="metaDescription">Browse upcoming concerts, conferences, parties, and community events on Eventio. Buy tickets online with instant QR passes.</x-slot>
+    <x-slot name="head">
+        <script type="application/ld+json">
+        {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            "name": "Explore Upcoming Events & Tickets — Eventio",
+            "url": "{{ url()->current() }}",
+            "description": "Discover and book tickets for upcoming events on Eventio."
+        }
+        </script>
+    </x-slot>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-white leading-tight">
-            {{ __('Explore Events') }}
-        </h2>
+        <h1 class="font-bold text-2xl text-white leading-tight">
+            {{ __('Explore Live & Upcoming Events') }}
+        </h1>
     </x-slot>
 
     <div class="py-12 px-4 sm:px-0">

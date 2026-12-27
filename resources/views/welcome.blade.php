@@ -4,12 +4,29 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name', 'Eventio') }} — Sell Tickets, QR Check-In & Live Event Ops</title>
+    <link rel="canonical" href="{{ url()->current() }}">
     <!-- SEO Meta Tags -->
     <meta name="description" content="Sell paid or free event tickets online, accept Card, Bank Transfer & USSD via RexPay, issue instant QR passes, and track guest arrivals live.">
     <meta name="keywords" content="event ticketing, sell tickets nigeria, qr code check-in, rexpay events, rsvp, eventio">
     <meta property="og:title" content="{{ config('app.name', 'Eventio') }} — Sell Tickets, QR Check-In & Live Event Ops">
     <meta property="og:description" content="Sell paid or free event tickets online, accept Card, Bank Transfer & USSD via RexPay, issue instant QR passes, and track guest arrivals live.">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('images/og-image.jpg') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ config('app.name', 'Eventio') }} — Sell Tickets, QR Check-In & Live Event Ops">
+    <meta name="twitter:description" content="Sell paid or free event tickets online, accept Card, Bank Transfer & USSD via RexPay, issue instant QR passes, and track guest arrivals live.">
+    <meta name="twitter:image" content="{{ asset('images/og-image.jpg') }}">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Eventio",
+        "url": "{{ url('/') }}",
+        "logo": "{{ asset('images/og-image.jpg') }}",
+        "description": "Event ticketing, QR door check-in, and live guest operations platform powered by Q4I."
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -481,5 +498,6 @@
     </script>
     @endif
     @endauth
+    <script src="https://agent.q4iltd.com/widget/eventio.js" async></script>
 </body>
 </html>
