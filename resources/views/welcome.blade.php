@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name', 'Eventio') }} — Sell Tickets, QR Check-In & Live Event Ops</title>
+    <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
     <link rel="canonical" href="{{ url()->current() }}">
     <!-- SEO Meta Tags -->
     <meta name="description" content="Sell paid or free event tickets online, accept Card, Bank Transfer & USSD via RexPay, issue instant QR passes, and track guest arrivals live.">
@@ -25,6 +26,46 @@
         "url": "{{ url('/') }}",
         "logo": "{{ asset('images/og-image.jpg') }}",
         "description": "Event ticketing, QR door check-in, and live guest operations platform powered by Q4I."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+        "@@context": "https://schema.org",
+        "@@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@@type": "Question",
+                "name": "How much does Eventio cost for free and paid events?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Free events are completely free to list and manage on Eventio. For paid tickets, Eventio charges a transparent {{ number_format($platformFeePercent ?? 5, 0) }}% platform fee per ticket sold with no monthly subscription."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "What payment methods does Eventio support?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Eventio integrates with RexPay so attendees can pay using Visa, Mastercard, Verve cards, bank transfers, and USSD."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "How does QR ticket check-in work at the event?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Every guest receives a unique QR pass after registering or paying. Even on batch orders, each attendee gets their own individual QR code. Only the logged-in event host or co-host can scan and mark a guest as checked in."
+                }
+            },
+            {
+                "@@type": "Question",
+                "name": "How do event organizers receive ticket payouts?",
+                "acceptedAnswer": {
+                    "@@type": "Answer",
+                    "text": "Ticket earnings appear in your Earnings & Payouts dashboard in real time. Once your bank account is linked and your balance meets the minimum threshold, you can submit a direct bank payout request anytime."
+                }
+            }
+        ]
     }
     </script>
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -440,7 +481,39 @@
     </div>
     @endif
 
-    <footer class="mt-16 py-8 border-t border-slate-200 text-center text-sm text-slate-500">
+    <!-- Frequently Asked Questions -->
+    <section id="faq" class="bg-white py-16 border-t border-slate-200">
+        <div class="max-w-4xl mx-auto px-6">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-extrabold text-slate-900">Frequently Asked Questions</h2>
+                <p class="mt-3 text-slate-600">Everything organizers and ticket buyers need to know about Eventio.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">How much does Eventio cost for free and paid events?</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Free events cost &#8358;0 with no monthly subscription. For paid ticketed events, Eventio charges a transparent {{ number_format($platformFeePercent ?? 5, 0) }}% platform fee per ticket sold.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">What payment methods can ticket buyers use?</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Paid ticket checkout runs through RexPay, supporting Visa, Mastercard, and Verve cards, instant bank transfers, and USSD.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">How does QR door check-in work for single and batch tickets?</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Every attendee receives their own unique QR pass by email and on their guest portal—even when multiple tickets are purchased in one batch. At the gate, logged-in hosts and co-hosts scan each pass with any phone camera to check guests in.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                    <h3 class="text-lg font-bold text-slate-900 mb-2">How do organizers receive ticket payouts?</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Your net ticket revenue updates live inside the Earnings &amp; Payouts dashboard. Add your bank account and request a payout directly whenever your available balance meets the minimum threshold.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="mt-0 py-8 border-t border-slate-200 text-center text-sm text-slate-500">
         <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center">
             <div class="mb-4 md:mb-0">
                 &copy; {{ date('Y') }} Eventio. Powered by <a href="https://q4iltd.com" target="_blank" class="font-bold text-sky-600 hover:underline">Q4I</a>
