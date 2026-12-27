@@ -36,9 +36,7 @@ Route::get('/privacy', function () {
     return view('legal.privacy');
 })->name('privacy');
 
-Route::get('/changelog', function () {
-    return view('changelog');
-})->name('changelog');
+Route::get('/changelog', [\App\Http\Controllers\ChangelogController::class, 'index'])->name('changelog');
 
 // Google Socialite Routes
 Route::get('/auth/google', [\App\Http\Controllers\Auth\SocialiteController::class, 'redirectToGoogle'])->name('auth.google');
